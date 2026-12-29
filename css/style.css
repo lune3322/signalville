@@ -121,6 +121,18 @@ h2 { margin: 48px 0 16px; }
     border: 1px solid var(--rouge);
     border-radius: 5px;
 }
+/* Nawel : message vert quand le compte est cree */
+.succes {
+    margin: 0;
+    padding: 10px;
+    color: var(--vert);
+    border: 1px solid var(--vert);
+    border-radius: 5px;
+}
+
+/* Nawel : phrase avec un lien, sous le bouton du formulaire */
+.lien { margin: 16px 0 0; }
+.lien a { color: var(--bleu); }
 
 /* ===== Tableaux ===== */
 .tableau { overflow-x: auto; }
@@ -135,5 +147,7 @@ footer { padding: 20px; text-align: center; color: var(--gris); }
     .compteurs { flex-direction: column; }
     .presentation { padding: 28px 22px; }
     .presentation h1 { font-size: 28px; }
+    /* Nawel : logo au-dessus du menu, sinon le menu deborde (Cours CSS, slides 93 et 106) */
+    header { flex-direction: column; gap: 10px; }
     nav { gap: 12px; }
 }

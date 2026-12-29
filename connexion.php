@@ -18,6 +18,10 @@
         <?php if (isset($_GET["erreur"])) { ?>
             <p class="erreur">Email ou mot de passe incorrect.</p>
         <?php } ?>
+        <!-- Nawel : message affiche apres une inscription reussie, $_GET (Cours ch.6, slide 87) -->
+        <?php if (isset($_GET["inscription"])) { ?>
+            <p class="succes">Votre compte est créé. Vous pouvez vous connecter.</p>
+        <?php } ?>
 
         <label for="email">Email</label>
         <input type="email" id="email" name="email" required>
@@ -26,6 +30,8 @@
         <input type="password" id="mot_de_passe" name="mot_de_passe" required>
 
         <button type="submit" class="bouton">Se connecter</button>
+        <!-- Nawel : lien pour celui qui n'a pas encore de compte -->
+        <p class="lien">Pas encore de compte ? <a href="inscription.php">S'inscrire</a></p>
     </form>
 </main>
 

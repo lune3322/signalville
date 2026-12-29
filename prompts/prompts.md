@@ -15,7 +15,10 @@
    Résultat : `traiterConnexion.php`, `deconnexion.php`, `citoyen.php`, `chef.php`, `agent.php`
 6. « tas mis htmlspecialchars alors que le but est de laisser les failles xss »
    Résultat : `htmlspecialchars` retiré de `citoyen.php`, `chef.php` et `agent.php` (version vulnérable pour la démonstration)
-7. (Nawel) « je veux continuer à faire mon projet. du web. [...] Et je veux faire registration, la partie de registration. »
+7. « ou se situe la partie ajout des signalement », puis « donne les noms de fichiers que tu vas ajouter ou modifier »
+8. « pout cette etape je veux que tu ecrive devant chaque bloc dinstuctions ajoutees un commentaire "debut de yakout " et fait le »
+   Résultat : `formSignalement.php`, `addSignalement.php` et le dossier `upload/` créés ; `citoyen.php`, `index.php` et `css/style.css` modifiés
+9. (Nawel) « je veux continuer à faire mon projet. du web. [...] Et je veux faire registration, la partie de registration. »
    Résultat : `inscription.php`, `traiterInscription.php`, liens dans `entete.php` et `connexion.php`, styles dans `css/style.css`
-8. (Nawel) « Explique-moi étape par étape [...] à chaque modification, écris un commentaire Nawel. [...] Il faut respecter les cours. »
+10. (Nawel) « Explique-moi étape par étape [...] à chaque modification, écris un commentaire Nawel. [...] Il faut respecter les cours. »
    Résultat : commentaires « Nawel » avec les numéros de slides ; `filter_var`, `mb_strlen`, `maxlength` et `flex-wrap` (hors cours) enlevés

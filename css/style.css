@@ -114,6 +114,20 @@ h2 { margin: 48px 0 16px; }
 }
 .carte .bouton { margin-top: 24px; }
 
+/* debut de yakout */
+/* Zone de texte et liste du formulaire, comme les autres champs */
+.carte textarea, .carte select {
+    padding: 10px;
+    font-family: inherit;
+    font-size: 16px;
+    border: 1px solid var(--gris);
+    border-radius: 5px;
+}
+.carte textarea { resize: vertical; }
+
+/* debut de yakout */
+.annuler { margin-top: 14px; text-align: center; color: var(--gris); }
+
 .erreur {
     margin: 0;
     padding: 10px;

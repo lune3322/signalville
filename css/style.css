@@ -1,0 +1,139 @@
+
+:root {
+    --bleu: #123f7a;
+    --jaune: #ffc928;
+    --texte: #1c2733;
+    --gris: #56636f;
+    --fond: #eef2f5;
+    --bordure: #c3ccd4;
+    --rouge: #c0392b;
+    --orange: #b86500;
+    --vert: #1f7a45;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    font-family: "Trebuchet MS", Verdana, sans-serif;
+    line-height: 1.5;
+    color: var(--texte);
+    background-color: var(--fond);
+}
+
+/* ===== Haut de page ===== */
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 6%;
+    background-color: white;
+    border-bottom: 1px solid var(--bordure);
+}
+.logo {
+    padding: 4px 12px;
+    font-size: 20px;
+    font-weight: bold;
+    color: white;
+    background-color: var(--bleu);
+    border-radius: 5px;
+    text-decoration: none;
+}
+nav { display: flex; align-items: center; gap: 20px; }
+nav a { color: var(--texte); text-decoration: none; }
+nav a:hover { text-decoration: underline; }
+
+/* ===== Boutons ===== */
+.bouton {
+    display: inline-block;
+    padding: 10px 18px;
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: bold;
+    color: var(--texte);
+    background-color: var(--jaune);
+    border: none;
+    border-radius: 5px;
+    text-decoration: none;
+    cursor: pointer;
+}
+.bouton:hover { background-color: #f0b800; }
+
+/* ===== Contenu ===== */
+main { max-width: 1000px; margin: 0 auto; padding: 32px 20px 56px; }
+
+/* Grande plaque de rue bleue avec son lisere blanc */
+.presentation {
+    padding: 44px 40px;
+    color: white;
+    background-color: var(--bleu);
+    border: 4px solid white;
+    border-radius: 12px;
+    box-shadow: 0 0 0 4px var(--bleu);
+}
+.presentation h1 { margin: 0 0 12px; font-size: 38px; line-height: 1.2; }
+.presentation p { max-width: 600px; margin: 0 0 24px; font-size: 18px; }
+
+h2 { margin: 48px 0 16px; }
+
+/* ===== Compteurs ===== */
+.compteurs { display: flex; gap: 20px; }
+.compteur {
+    flex: 1;
+    padding: 20px;
+    background-color: white;
+    border: 1px solid var(--bordure);
+    border-radius: 8px;
+}
+.compteur strong { font-size: 44px; line-height: 1; }
+.compteur h3 { margin: 6px 0; }
+.compteur p { margin: 0; color: var(--gris); }
+.nouveau strong { color: var(--rouge); }
+.encours strong { color: var(--orange); }
+.resolu  strong { color: var(--vert); }
+
+/* ===== Formulaires ===== */
+.carte {
+    display: flex;
+    flex-direction: column;
+    max-width: 400px;
+    margin: 24px auto;
+    padding: 28px;
+    background-color: white;
+    border: 1px solid var(--bordure);
+    border-radius: 8px;
+}
+.carte h1 { margin: 0 0 12px; font-size: 26px; }
+.carte label { margin: 12px 0 4px; font-weight: bold; }
+.carte input {
+    padding: 10px;
+    font-family: inherit;
+    font-size: 16px;
+    border: 1px solid var(--gris);
+    border-radius: 5px;
+}
+.carte .bouton { margin-top: 24px; }
+
+.erreur {
+    margin: 0;
+    padding: 10px;
+    color: var(--rouge);
+    border: 1px solid var(--rouge);
+    border-radius: 5px;
+}
+
+/* ===== Tableaux ===== */
+.tableau { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; background-color: white; }
+th, td { padding: 12px; text-align: left; border: 1px solid var(--bordure); }
+th { color: white; background-color: var(--bleu); }
+
+footer { padding: 20px; text-align: center; color: var(--gris); }
+
+/* ===== Telephone ===== */
+@media (max-width: 700px) {
+    .compteurs { flex-direction: column; }
+    .presentation { padding: 28px 22px; }
+    .presentation h1 { font-size: 28px; }
+    nav { gap: 12px; }
+}

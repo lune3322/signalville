@@ -29,6 +29,9 @@ $stmt->execute(["id" => $_SESSION["id"]]);
     <h1>Bonjour <?php echo $_SESSION["prenom"]; ?></h1>
     <p>Suivez ici les problèmes que vous avez déclarés.</p>
 
+    <!-- debut de yakout -->
+    <a href="formSignalement.php" class="bouton">Déclarer un problème</a>
+
     <h2>Mes signalements</h2>
     <div class="tableau">
     <table>

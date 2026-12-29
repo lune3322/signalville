@@ -32,7 +32,9 @@ while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
         <h1>Un problème dans votre rue ? Signalez-le.</h1>
         <p>Nid-de-poule, lampadaire cassé, fuite d'eau : décrivez le problème,
            la commune envoie une équipe et vous suivez la réparation.</p>
-        <a href="connexion.php" class="bouton">Signaler un problème</a>
+        <!-- debut de yakout -->
+        <!-- Si personne n'est connecte, formSignalement.php renvoie vers la connexion -->
+        <a href="formSignalement.php" class="bouton">Signaler un problème</a>
     </section>
 
     <!-- Les chiffres viennent de la base de donnees -->

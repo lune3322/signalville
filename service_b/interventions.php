@@ -34,15 +34,17 @@ function creerIntervention($pdo, $equipe, $signalement_id, $titre, $adresse)
     return $nouvelle;
 }
 
-// GET /api/interventions : toutes. ?chef_id=3 : celles d'un chef. ?signalement_id=2 : celle d'un signalement
+// GET /api/interventions : l'agent les voit toutes (?signalement_id=2 : celle d'un signalement),
+// un chef voit seulement celles de ses equipes
 if ($methode == "GET") {
+    autoriser($utilisateur, ["chef", "agent"]);
     $sql = "SELECT intervention.*, equipe.nom AS equipe
             FROM intervention
             JOIN equipe ON equipe.id = intervention.equipe_id";
     $valeurs = [];
-    if (isset($_GET["chef_id"])) {
+    if ($utilisateur["profil"] == "chef") {
         $sql .= " WHERE equipe.chef_id = :chef_id";
-        $valeurs["chef_id"] = $_GET["chef_id"];
+        $valeurs["chef_id"] = $utilisateur["sub"];
     } elseif (isset($_GET["signalement_id"])) {
         $sql .= " WHERE intervention.signalement_id = :signalement_id";
         $valeurs["signalement_id"] = $_GET["signalement_id"];
@@ -52,8 +54,9 @@ if ($methode == "GET") {
     repondre(200, $stmt->fetchAll(PDO::FETCH_ASSOC));
 }
 
-// POST /api/interventions : le service A demande une equipe pour un signalement
+// POST /api/interventions : le service A demande une equipe pour un signalement. Lui seul peut le faire
 if ($methode == "POST") {
+    autoriser($utilisateur, ["service"]);
     if (empty($donnees["signalement_id"]) || empty($donnees["titre"])
         || empty($donnees["adresse"]) || empty($donnees["categorie"])) {
         repondre(400, ["erreur" => "Il manque un champ."]);
@@ -90,18 +93,19 @@ if ($methode == "POST") {
 
 // PUT /api/interventions/3 : le chef termine son intervention
 if ($methode == "PUT" && $id !== null) {
+    autoriser($utilisateur, ["chef"]);
     if (($donnees["statut"] ?? "") != "Terminée") {
         repondre(400, ["resultat" => "inconnue", "erreur" => "Le statut doit être « Terminée »."]);
     }
 
-    // equipe.chef_id = :chef_id : un chef ne peut pas terminer l'intervention d'un autre chef
+    // equipe.chef_id = :chef_id : un chef ne peut pas terminer l'intervention d'un autre chef (son numero vient du jeton)
     $sql = "SELECT intervention.id, intervention.statut, intervention.signalement_id,
                    equipe.id AS equipe_id, equipe.nom, equipe.specialite, equipe.chef_id
             FROM intervention
             JOIN equipe ON equipe.id = intervention.equipe_id
             WHERE intervention.id = :id AND equipe.chef_id = :chef_id";
     $stmt = $pdo->prepare($sql);
-    $stmt->execute(["id" => $id, "chef_id" => $donnees["chef_id"] ?? 0]);
+    $stmt->execute(["id" => $id, "chef_id" => $utilisateur["sub"]]);
     $intervention = $stmt->fetch(PDO::FETCH_ASSOC);
 
     if (!$intervention) {

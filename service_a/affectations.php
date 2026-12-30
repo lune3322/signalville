@@ -4,6 +4,7 @@ require "affecter.php";
 
 // POST /api/affectations : l'agent choisit une equipe pour un signalement
 if ($methode == "POST") {
+    autoriser($utilisateur, ["agent"]);
     $sql  = "SELECT id, titre, adresse, categorie, statut FROM signalement WHERE id = :id";
     $stmt = $pdo->prepare($sql);
     $stmt->execute(["id" => $donnees["signalement_id"] ?? 0]);

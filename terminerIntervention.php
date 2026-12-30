@@ -22,11 +22,10 @@ verifierJeton();
 
 require_once "services.php";
 
-// SERVICE B : on envoie le numero du chef, B verifie que l'intervention est a une de ses equipes.
+// SERVICE B : le chef est dans le jeton, B verifie que l'intervention est a une de ses equipes.
 // (int) : transforme en nombre, car on le met dans une adresse
 $reponse = appeler("PUT", SERVICE_B . "interventions/" . (int) $_POST["intervention_id"], [
-    "statut"  => "Terminée",
-    "chef_id" => $_SESSION["id"]
+    "statut" => "Terminée"
 ]);
 
 // B repond avec un mot : ok, suivant, deja, inconnue ou panne (A ne repond pas).

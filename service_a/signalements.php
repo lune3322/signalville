@@ -4,25 +4,20 @@ require "affecter.php";
 
 // GET /api/signalements/3 : un seul signalement
 if ($methode == "GET" && $id !== null) {
-    $sql  = "SELECT * FROM signalement WHERE id = :id";
-    $stmt = $pdo->prepare($sql);
-    $stmt->execute(["id" => $id]);
-    $signalement = $stmt->fetch(PDO::FETCH_ASSOC);
-
-    if (!$signalement) {
-        repondre(404, ["erreur" => "Ce signalement n'existe pas."]);
-    }
-    repondre(200, $signalement);
+    autoriser($utilisateur, ["citoyen", "agent"]);
+    repondre(200, chercherSignalement($pdo, $id, $utilisateur));
 }
 
-// GET /api/signalements?citoyen_id=1&mot=fuite : la liste. Les 2 parametres sont facultatifs
+// GET /api/signalements?mot=fuite : la liste. Le mot est facultatif
 if ($methode == "GET") {
+    autoriser($utilisateur, ["citoyen", "agent"]);
     $sql     = "SELECT * FROM signalement WHERE CONCAT(titre, ' ', adresse) LIKE :mot";
     $valeurs = ["mot" => "%" . ($_GET["mot"] ?? "") . "%"];
 
-    if (isset($_GET["citoyen_id"])) {
+    // Un citoyen voit seulement les siens. Son numero vient du jeton signe, il ne peut pas le changer
+    if ($utilisateur["profil"] == "citoyen") {
         $sql .= " AND citoyen_id = :citoyen_id";
-        $valeurs["citoyen_id"] = $_GET["citoyen_id"];
+        $valeurs["citoyen_id"] = $utilisateur["sub"];
     }
     $stmt = $pdo->prepare($sql . " ORDER BY id");
     $stmt->execute($valeurs);
@@ -31,13 +26,14 @@ if ($methode == "GET") {
 
 // POST /api/signalements : declarer un probleme
 if ($methode == "POST") {
+    autoriser($utilisateur, ["citoyen"]);
     $titre       = trim($donnees["titre"] ?? "");
     $description = trim($donnees["description"] ?? "");
     $categorie   = $donnees["categorie"] ?? "";
     $adresse     = trim($donnees["adresse"] ?? "");
     $categories  = ["voirie", "eclairage", "eau", "proprete", "autre"];
 
-    if ($titre == "" || $description == "" || $adresse == "" || empty($donnees["citoyen_id"])
+    if ($titre == "" || $description == "" || $adresse == ""
         || !in_array($categorie, $categories, true)) {
         repondre(400, ["erreur" => "Il manque un champ, ou la catégorie n'existe pas."]);
     }
@@ -53,7 +49,7 @@ if ($methode == "POST") {
         "categorie"   => $categorie,
         "adresse"     => $adresse,
         "photo"       => $donnees["photo"] ?? null,
-        "citoyen_id"  => $donnees["citoyen_id"]
+        "citoyen_id"  => $utilisateur["sub"]
     ]);
     $nouveau = (int) $pdo->lastInsertId();
 
@@ -66,8 +62,9 @@ if ($methode == "POST") {
     repondre(201, ["id" => $nouveau]);
 }
 
-// PUT /api/signalements/3 : changer le statut. C'est le service B qui appelle cette route
+// PUT /api/signalements/3 : changer le statut. Seul le service B peut appeler cette route
 if ($methode == "PUT" && $id !== null) {
+    autoriser($utilisateur, ["service"]);
     $statut = $donnees["statut"] ?? "";
     if ($statut != "En cours" && $statut != "Résolu") {
         repondre(400, ["erreur" => "Le statut doit être « En cours » ou « Résolu »."]);

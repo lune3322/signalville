@@ -1,11 +1,13 @@
 <?php
 // Route /api/equipes
 
-// GET /api/equipes : toutes les equipes. GET /api/equipes?chef_id=3 : celles d'un chef
+// GET /api/equipes : l'agent voit toutes les equipes, un chef voit seulement les siennes
 if ($methode == "GET") {
-    if (isset($_GET["chef_id"])) {
+    autoriser($utilisateur, ["chef", "agent"]);
+
+    if ($utilisateur["profil"] == "chef") {
         $stmt = $pdo->prepare("SELECT * FROM equipe WHERE chef_id = :chef_id");
-        $stmt->execute(["chef_id" => $_GET["chef_id"]]);
+        $stmt->execute(["chef_id" => $utilisateur["sub"]]);
     } else {
         $stmt = $pdo->query("SELECT * FROM equipe");
     }

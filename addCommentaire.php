@@ -40,13 +40,10 @@ if (!$signalement) {
 }
 
 
-// 4. SERVICE A : enregistrer. L'auteur est la personne connectee
+// 4. SERVICE A : enregistrer. L'auteur est dans le jeton
 $reponse = appeler("POST", SERVICE_A . "commentaires", [
     "contenu"        => $contenu,
-    "signalement_id" => $signalement["id"],
-    "auteur_id"      => $_SESSION["id"],
-    "auteur_prenom"  => $_SESSION["prenom"],
-    "auteur_profil"  => $_SESSION["profil"]
+    "signalement_id" => $signalement["id"]
 ]);
 if ($reponse["code"] != 201) {
     header("Location: signalement.php?id=" . $signalement["id"] . "&erreur=1");

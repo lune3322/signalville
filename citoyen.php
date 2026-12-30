@@ -12,10 +12,10 @@ require_once "services.php";
 
 $mot = $_GET["mot"] ?? ""; // le mot tape dans la recherche
 
-// SERVICE A : seulement les signalements du citoyen connecte, avec ce mot dans le titre ou l'adresse.
+// SERVICE A : le jeton dit qui est connecte, donc A donne seulement SES signalements, avec ce mot dans le titre ou l'adresse.
 // urlencode : le mot est dans une adresse, un espace ou un & doit etre code
 // CORRECTION INJECTION SQL : le service A utilise prepare avec :mot (service_a/signalements.php)
-$reponse = appeler("GET", SERVICE_A . "signalements?citoyen_id=" . $_SESSION["id"] . "&mot=" . urlencode($mot));
+$reponse = appeler("GET", SERVICE_A . "signalements?mot=" . urlencode($mot));
 $panne        = $reponse["code"] != 200;
 $signalements = $panne ? [] : $reponse["donnees"];
 ?>

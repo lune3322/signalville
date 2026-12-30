@@ -3,6 +3,8 @@
 // Toutes les adresses /api/... arrivent ici grace a .htaccess (Cours ch.8, slides 124 a 126)
 require "outils.php";
 require "config.php";
+require "jwt.php";   // creer et signer un jeton
+require "acces.php"; // verifier un jeton
 header("Content-Type: application/json; charset=utf-8");
 
 // L'adresse est par exemple /signalville_services/service_b/api/interventions/3
@@ -20,6 +22,9 @@ $routes = ["equipes", "interventions", "notifications"];
 if (!in_array($ressource, $routes, true)) {
     repondre(404, ["erreur" => "Cette route n'existe pas."]);
 }
+
+// JWT : sans un jeton valide, on s'arrete ici
+$utilisateur = verifierJwt("B"); // qui fait la demande : sub, prenom et profil
 
 try {
     require "bdd.php";

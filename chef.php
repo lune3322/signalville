@@ -11,15 +11,16 @@ if (!isset($_SESSION["profil"]) || $_SESSION["profil"] != "chef") {
 require_once "services.php";
 require_once "csrf.php"; // CORRECTION CSRF : pour jetonCsrf()
 
-// SERVICE B : ses equipes et leurs interventions. Le service A n'est pas utile ici :
+// SERVICE B : le jeton dit quel chef est connecte, donc B donne seulement SES equipes
+// et leurs interventions. Le service A n'est pas utile ici :
 // le titre et l'adresse du signalement sont copies dans l'intervention
 $panne         = false;
 $equipes       = [];
 $interventions = [];
-$reponse = appeler("GET", SERVICE_B . "equipes?chef_id=" . $_SESSION["id"]);
+$reponse = appeler("GET", SERVICE_B . "equipes");
 if ($reponse["code"] == 200) {
     $equipes = $reponse["donnees"];
-    $reponse = appeler("GET", SERVICE_B . "interventions?chef_id=" . $_SESSION["id"]);
+    $reponse = appeler("GET", SERVICE_B . "interventions");
 }
 if ($reponse["code"] == 200) {
     $interventions = $reponse["donnees"];

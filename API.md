@@ -12,6 +12,33 @@ navigateur ──> site (pages PHP, base signalville_comptes)
 - En cas d'erreur, la réponse contient un message : `{"erreur": "..."}`.
 - Délai maximal : 3 secondes entre A et B, 10 secondes entre le site et un service.
 
+## Les jetons JWT
+
+Chaque demande contient un jeton, sauf `GET /compteurs` :
+
+```
+Authorization: Bearer entête.contenu.signature
+```
+
+| Champ du contenu | Sens |
+|---|---|
+| `sub` | qui appelle : le numéro du compte, ou `service_a` / `service_b` |
+| `prenom`, `profil` | citoyen, chef, agent ou service |
+| `aud` | les services où ce jeton marche |
+| `exp` | l'heure d'expiration, 5 minutes après la création |
+
+| Qui | `aud` : où il a accès |
+|---|---|
+| citoyen | A seulement |
+| chef | B seulement |
+| agent | A et B |
+| service A | B seulement |
+| service B | A seulement |
+
+À chaque demande, le service vérifie dans l'ordre : la **signature** (HS256, avec la clé secrète), l'**expiration**, l'**audience**, puis si le **profil** a droit à cette route. Le numéro de la personne vient toujours du jeton signé, jamais des paramètres : on ne peut pas se faire passer pour quelqu'un d'autre.
+
+La clé est dans `secret.php`, qui n'est pas sur GitHub. Page de démonstration : `demo/test_jwt.php`.
+
 ## Codes d'état
 
 | Code | Sens |
@@ -19,6 +46,8 @@ navigateur ──> site (pages PHP, base signalville_comptes)
 | 200 | la demande a réussi |
 | 201 | la ligne est créée |
 | 400 | il manque un champ, ou une valeur est fausse |
+| 401 | pas de jeton, ou jeton faux ou expiré : on ne sait pas qui appelle |
+| 403 | jeton correct, mais ce service ou cette route n'est pas pour ce profil |
 | 404 | cette ligne ou cette route n'existe pas |
 | 405 | cette méthode n'existe pas sur cette route |
 | 409 | impossible dans l'état actuel (équipe occupée, déjà terminé...) |
@@ -27,30 +56,30 @@ navigateur ──> site (pages PHP, base signalville_comptes)
 
 ## Service A : `http://localhost/signalville_services/service_a/api/`
 
-| Méthode et route | Paramètres | Réponse | Erreurs | Appelée par |
+| Méthode et route | Paramètres | Réponse | Erreurs | Qui a le droit |
 |---|---|---|---|---|
-| `GET /signalements` | `citoyen_id`, `mot` (facultatifs) | 200, la liste | | site |
-| `GET /signalements/3` | | 200, un signalement | 404 | site |
-| `POST /signalements` | `titre`, `description`, `categorie`, `adresse`, `citoyen_id`, `photo` (facultatif) | 201, `id` | 400 | site |
+| `GET /signalements` | `mot` (facultatif) | 200, la liste | | citoyen (les siens), agent (tous) |
+| `GET /signalements/3` | | 200, un signalement | 404 | citoyen (les siens), agent (tous) |
+| `POST /signalements` | `titre`, `description`, `categorie`, `adresse`, `photo` (facultatif) | 201, `id` | 400 | citoyen |
 | `PUT /signalements/3` | `statut` : « En cours » ou « Résolu » | 200 | 400, 404 | **service B** |
 | `GET /attente` | `categorie` | 200, le plus ancien signalement « Nouveau » | 404 : personne n'attend | **service B** |
-| `POST /affectations` | `signalement_id`, `equipe_id` | 201, `resultat` : ok | 400, 404, 409, 503 : B ne répond pas | site |
-| `GET /commentaires` | `signalement_id` | 200, la liste | | site |
-| `POST /commentaires` | `contenu`, `signalement_id`, `auteur_id`, `auteur_prenom`, `auteur_profil` | 201, `id` | 400 | site |
-| `GET /compteurs` | | 200, le nombre de signalements par statut | | site |
-| `GET /notifications` | `utilisateur_id` | 200, celles du citoyen, pas encore vues | | site |
-| `PUT /notifications` | `utilisateur_id` | 200, elles sont vues | | site |
+| `POST /affectations` | `signalement_id`, `equipe_id` | 201, `resultat` : ok | 400, 404, 409, 503 : B ne répond pas | agent |
+| `GET /commentaires` | `signalement_id` | 200, la liste | 404 | citoyen (ses signalements), agent |
+| `POST /commentaires` | `contenu`, `signalement_id` | 201, `id` | 400, 404 | citoyen (ses signalements), agent |
+| `GET /compteurs` | | 200, le nombre de signalements par statut | | tout le monde, sans jeton |
+| `GET /notifications` | | 200, les siennes, pas encore vues | | citoyen |
+| `PUT /notifications` | | 200, elles sont vues | | citoyen |
 
 ## Service B : `http://localhost/signalville_services/service_b/api/`
 
-| Méthode et route | Paramètres | Réponse | Erreurs | Appelée par |
+| Méthode et route | Paramètres | Réponse | Erreurs | Qui a le droit |
 |---|---|---|---|---|
-| `GET /equipes` | `chef_id` (facultatif) | 200, la liste | | site |
-| `GET /interventions` | `chef_id` ou `signalement_id` (facultatifs) | 200, la liste | | site |
+| `GET /equipes` | | 200, la liste | | chef (les siennes), agent (toutes) |
+| `GET /interventions` | `signalement_id` (facultatif, pour l'agent) | 200, la liste | | chef (celles de ses équipes), agent (toutes) |
 | `POST /interventions` | `signalement_id`, `titre`, `adresse`, `categorie`, `equipe_id` (facultatif : sans lui, B choisit l'équipe) | 201, `id` (200 si elle existe déjà) | 400, 404, 409 : équipe occupée | **service A** |
-| `PUT /interventions/3` | `statut` : « Terminée », `chef_id` | 200, `resultat` : ok ou suivant | 400, 404, 409, 503 : A ne répond pas | site |
-| `GET /notifications` | `utilisateur_id` | 200, celles du chef, pas encore vues | | site |
-| `PUT /notifications` | `utilisateur_id` | 200, elles sont vues | | site |
+| `PUT /interventions/3` | `statut` : « Terminée » | 200, `resultat` : ok ou suivant | 400, 404, 409, 503 : A ne répond pas | chef (celles de ses équipes) |
+| `GET /notifications` | | 200, les siennes, pas encore vues | | chef |
+| `PUT /notifications` | | 200, elles sont vues | | chef |
 
 ## Ce que A et B s'échangent
 
@@ -68,13 +97,9 @@ Règle : chaque service demande d'abord à l'autre, et ne change ses propres don
 | A ne répond pas, le chef termine une intervention | message d'erreur, l'intervention reste « En cours » |
 | B a créé l'intervention, mais sa réponse arrive trop tard | le signalement reste « Nouveau » ; si on recommence, B renvoie la même intervention, il n'y en a pas deux |
 
-## Pas encore fait
-
-Les services ne vérifient pas encore **qui** les appelle : c'est l'étape suivante, avec les jetons JWT.
-
 ## Installer
 
-Dans la console MySQL, une seule fois :
+1. Dans la console MySQL, une seule fois :
 
 ```sql
 source C:/wamp64/www/signalville_services/sql/comptes.sql
@@ -82,4 +107,5 @@ source C:/wamp64/www/signalville_services/service_a/sql/service_a.sql
 source C:/wamp64/www/signalville_services/service_b/sql/service_b.sql
 ```
 
-Puis ouvrir `http://localhost/signalville_services/`.
+2. Créer la clé secrète, une seule fois : ouvrir `http://localhost/signalville_services/generer_secret.php`
+3. Ouvrir `http://localhost/signalville_services/`

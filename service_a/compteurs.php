@@ -1,5 +1,5 @@
 <?php
-// Route /api/compteurs
+// Route /api/compteurs : publique, sans jeton. Elle donne seulement 3 nombres, aucune donnee personnelle
 
 // GET /api/compteurs : le nombre de signalements par statut, pour la page d'accueil
 if ($methode == "GET") {

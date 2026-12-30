@@ -17,9 +17,12 @@ function appeler($methode, $url, $donnees = null)
     curl_setopt($curl, CURLOPT_CUSTOMREQUEST, $methode);  // GET, POST ou PUT
     curl_setopt($curl, CURLOPT_RETURNTRANSFER, true);     // donne la reponse au lieu de l'afficher
     curl_setopt($curl, CURLOPT_TIMEOUT, 3);               // delai maximal : 3 secondes
+    // JWT : ce service prouve son identite. Son jeton marche seulement chez B
+    $jwt     = creerJwt("service_a", "", "service", ["B"]);
+    $entetes = ["Content-Type: application/json", "Authorization: Bearer " . $jwt];
+    curl_setopt($curl, CURLOPT_HTTPHEADER, $entetes);
     if ($donnees !== null) {
         curl_setopt($curl, CURLOPT_POSTFIELDS, json_encode($donnees));
-        curl_setopt($curl, CURLOPT_HTTPHEADER, ["Content-Type: application/json"]);
     }
     $texte = curl_exec($curl);
     $code  = curl_getinfo($curl, CURLINFO_HTTP_CODE);     // 0 si l'autre service ne repond pas

@@ -74,15 +74,14 @@ if (
         exit;
     }
 }
-// SERVICE A : enregistrer le signalement. Il demande lui-meme une equipe au service B (affectation automatique)
+// SERVICE A : enregistrer le signalement. Le citoyen est dans le jeton. A demande lui-meme une equipe au service B (affectation automatique)
 require_once "services.php";
 $reponse = appeler("POST", SERVICE_A . "signalements", [
     "titre" => $titre,
     "description" => $description,
     "categorie" => $categorie,
     "adresse" => $adresse,
-    "photo" => $photo,
-    "citoyen_id" => $_SESSION["id"]
+    "photo" => $photo
 ]);
 // 201 : cree. Un autre code, ou 0 : le service A est en panne
 if ($reponse["code"] != 201) {

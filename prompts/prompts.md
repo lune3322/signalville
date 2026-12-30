@@ -48,3 +48,5 @@
     Résultat : `session.php` et `sql/ajout_tentative.sql` créés ; 5 essais de connexion maximum en 15 minutes (`traiterConnexion.php`, `connexion.php`, `sql/signalville.sql`) ; déconnexion après 30 minutes et cookie protégé (toutes les pages)
 22. « etape 8 » (services REST)
     Résultat : copie du projet dans `signalville_services` ; `service_a/` et `service_b/` créés, chacun avec son API et sa base ; `services.php`, `sql/comptes.sql` et `API.md` créés ; les pages du site demandent leurs données aux services
+23. « Effectuez l'étape 1, puis arrêtez-vous : JWT et gestion des pannes »
+    Résultat : `jwt.php` (site, service A et service B), `service_a/acces.php`, `service_b/acces.php`, `generer_secret.php`, `.gitignore` et `demo/test_jwt.php` créés ; chaque route des services vérifie le jeton (signature, expiration, audience) et le profil ; `API.md` mis à jour

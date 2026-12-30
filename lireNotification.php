@@ -19,7 +19,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
     // Les notifications du citoyen sont dans le service A, celles du chef dans le service B
     $service = $_SESSION["profil"] == "citoyen" ? SERVICE_A : SERVICE_B;
-    appeler("PUT", $service . "notifications?utilisateur_id=" . $_SESSION["id"]);
+    appeler("PUT", $service . "notifications");
 }
 
 // Retour a son espace : citoyen.php ou chef.php

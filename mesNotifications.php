@@ -6,7 +6,7 @@ require_once "services.php";
 
 // Les notifications du citoyen sont dans le service A, celles du chef dans le service B
 $service = $_SESSION["profil"] == "citoyen" ? SERVICE_A : SERVICE_B;
-$reponse = appeler("GET", $service . "notifications?utilisateur_id=" . $_SESSION["id"]);
+$reponse = appeler("GET", $service . "notifications");
 
 // Service en panne : pas de notifications, mais la page s'affiche quand meme
 $notifications = $reponse["code"] == 200 ? $reponse["donnees"] : [];

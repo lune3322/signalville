@@ -50,3 +50,5 @@
     Résultat : copie du projet dans `signalville_services` ; `service_a/` et `service_b/` créés, chacun avec son API et sa base ; `services.php`, `sql/comptes.sql` et `API.md` créés ; les pages du site demandent leurs données aux services
 23. « Effectuez l'étape 1, puis arrêtez-vous : JWT et gestion des pannes »
     Résultat : `jwt.php` (site, service A et service B), `service_a/acces.php`, `service_b/acces.php`, `generer_secret.php`, `.gitignore` et `demo/test_jwt.php` créés ; chaque route des services vérifie le jeton (signature, expiration, audience) et le profil ; `API.md` mis à jour
+24. « execute 2 et 3 et 4 » (livrables : README, carnet de securite, rapport)
+    Résultat : `README.md`, `livrables/carnet_de_securite.md` (une fiche par faille, avec captures) et `livrables/rapport.md` créés ; captures d'écran des 4 attaques avant/après dans `livrables/captures`

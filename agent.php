@@ -10,7 +10,17 @@ if (!isset($_SESSION["profil"]) || $_SESSION["profil"] != "agent") {
 require "bdd.php";
 
 // L'agent voit tout : les signalements (module A) et les equipes (module B)
-$signalements = $pdo->query("SELECT * FROM signalement");
+// Recherche dans le titre et l'adresse. CONCAT colle les deux textes.
+// LIKE '%fuite%' : le texte contient "fuite". Si $mot est vide, '%%' accepte tout
+// Ici prepare protege de l'injection SQL (citoyen.php montre la version vulnerable)
+$mot  = $_GET["mot"] ?? "";
+$sql  = "SELECT * FROM signalement WHERE CONCAT(titre, ' ', adresse) LIKE :mot";
+$stmt = $pdo->prepare($sql);
+$stmt->execute(["mot" => "%" . $mot . "%"]);
+$signalements = [];
+while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
+    $signalements[] = $row;
+}
 
 // MODULE B. try / catch : si il ne repond pas, la page s'affiche quand meme
 $panne    = false;
@@ -66,6 +76,23 @@ $affectation = $_GET["affectation"] ?? ""; // resultat envoye par addInterventio
     ?>
 
     <h2>Tous les signalements</h2>
+
+    <!-- Recherche. GET : le mot est visible dans l'adresse, agent.php?mot=fuite -->
+    <!-- VERSION VULNERABLE (faille XSS) : $mot est affiche sans htmlspecialchars. A corriger en phase 2. -->
+    <form action="agent.php" method="GET" class="recherche">
+        <input type="text" name="mot" value="<?php echo $mot; ?>" placeholder="Un mot du titre ou de l'adresse" aria-label="Rechercher">
+        <button type="submit" class="bouton">Rechercher</button>
+        <?php if ($mot != "") { ?>
+            <a href="agent.php">Tout afficher</a>
+        <?php } ?>
+    </form>
+
+    <?php
+    if ($mot != "" && count($signalements) == 0) {
+        echo '<p>Aucun signalement trouvé.</p>';
+    }
+    ?>
+
     <div class="tableau">
     <table>
         <tr>
@@ -77,7 +104,7 @@ $affectation = $_GET["affectation"] ?? ""; // resultat envoye par addInterventio
             <th>Statut</th>
             <th>Équipe</th>
         </tr>
-        <?php while ($row = $signalements->fetch(PDO::FETCH_ASSOC)) { ?>
+        <?php foreach ($signalements as $row) { ?>
         <tr>
             <td><?php echo $row["id"]; ?></td>
             <td><a href="signalement.php?id=<?php echo $row["id"]; ?>"><?php echo $row["titre"]; ?></a></td>

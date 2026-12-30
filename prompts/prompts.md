@@ -40,3 +40,5 @@
     Résultat : `affectationAuto.php`, `lireNotification.php` et `sql/ajout_notification.sql` créés ; `addSignalement.php`, `terminerIntervention.php`, `citoyen.php`, `chef.php`, `agent.php`, `css/style.css` et `sql/signalville.sql` modifiés
 18. « je veux que le chef a chaque fois quil recoit une tache il recoit une notif »
     Résultat : `notification.php` et `mesNotifications.php` créés ; `affectationAuto.php`, `addIntervention.php`, `terminerIntervention.php`, `lireNotification.php`, `citoyen.php` et `chef.php` modifiés
+19. « a quoi sertla recherche de signalement », puis « Effectuez l'étape 5, puis arrêtez-vous : Recherche de signalements »
+    Résultat : recherche ajoutée dans `citoyen.php` (injection SQL laissée pour la démonstration) et dans `agent.php` (version protégée avec `prepare`) ; `css/style.css` modifié

@@ -8,23 +8,16 @@ if (!isset($_SESSION["profil"]) || $_SESSION["profil"] != "citoyen") {
     exit;
 }
 
-require "bdd.php";
+require_once "services.php";
 
 $mot = $_GET["mot"] ?? ""; // le mot tape dans la recherche
 
-// Seulement les signalements du citoyen connecte.
-// Recherche dans le titre et l'adresse. CONCAT colle les deux textes.
-// LIKE '%fuite%' : le texte contient "fuite". Si $mot est vide, '%%' accepte tout
-// CORRECTION INJECTION SQL : le mot n'est plus colle dans la requete. prepare envoie
-// la requete avec :mot, et execute donne la valeur : elle reste un simple texte
-$sql  = "SELECT * FROM signalement
-         WHERE citoyen_id = :id AND CONCAT(titre, ' ', adresse) LIKE :mot";
-$stmt = $pdo->prepare($sql);
-$stmt->execute(["id" => $_SESSION["id"], "mot" => "%" . $mot . "%"]);
-$signalements = [];
-while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
-    $signalements[] = $row;
-}
+// SERVICE A : seulement les signalements du citoyen connecte, avec ce mot dans le titre ou l'adresse.
+// urlencode : le mot est dans une adresse, un espace ou un & doit etre code
+// CORRECTION INJECTION SQL : le service A utilise prepare avec :mot (service_a/signalements.php)
+$reponse = appeler("GET", SERVICE_A . "signalements?citoyen_id=" . $_SESSION["id"] . "&mot=" . urlencode($mot));
+$panne        = $reponse["code"] != 200;
+$signalements = $panne ? [] : $reponse["donnees"];
 ?>
 <!DOCTYPE html>
 <html lang="fr">
@@ -41,6 +34,10 @@ while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
     <?php // CORRECTION XSS : le prenom est tape a l'inscription, htmlspecialchars l'affiche comme du texte ?>
     <h1>Bonjour <?php echo htmlspecialchars($_SESSION["prenom"]); ?></h1>
     <p>Suivez ici les problèmes que vous avez déclarés.</p>
+
+    <?php if ($panne) { ?>
+        <p class="erreur">Le service des signalements ne répond pas, réessayez plus tard.</p>
+    <?php } ?>
 
     <!-- Les notifications : le chef a termine une intervention -->
     <?php require "mesNotifications.php"; ?>
@@ -61,7 +58,7 @@ while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
     </form>
 
     <?php
-    if ($mot != "" && count($signalements) == 0) {
+    if (!$panne && $mot != "" && count($signalements) == 0) {
         echo '<p>Aucun signalement trouvé.</p>';
     }
     ?>

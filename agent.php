@@ -8,40 +8,31 @@ if (!isset($_SESSION["profil"]) || $_SESSION["profil"] != "agent") {
     exit;
 }
 
-require "bdd.php";
+require_once "services.php";
 require_once "csrf.php"; // CORRECTION CSRF : pour jetonCsrf()
 
-// L'agent voit tout : les signalements (module A) et les equipes (module B)
-// Recherche dans le titre et l'adresse. CONCAT colle les deux textes.
-// LIKE '%fuite%' : le texte contient "fuite". Si $mot est vide, '%%' accepte tout
-// prepare protege de l'injection SQL : le mot tape reste un simple texte
-$mot  = $_GET["mot"] ?? "";
-$sql  = "SELECT * FROM signalement WHERE CONCAT(titre, ' ', adresse) LIKE :mot";
-$stmt = $pdo->prepare($sql);
-$stmt->execute(["mot" => "%" . $mot . "%"]);
-$signalements = [];
-while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
-    $signalements[] = $row;
-}
+// L'agent voit tout : les signalements (service A) et les equipes (service B)
+$mot = $_GET["mot"] ?? ""; // le mot tape dans la recherche
 
-// MODULE B. try / catch : si il ne repond pas, la page s'affiche quand meme
-$panne    = false;
-$equipes  = []; // toutes les equipes. Un tableau, car on le lit plusieurs fois
+// SERVICE A : tous les signalements, avec ce mot dans le titre ou l'adresse.
+// urlencode : le mot est dans une adresse, un espace ou un & doit etre code
+$reponse      = appeler("GET", SERVICE_A . "signalements?mot=" . urlencode($mot));
+$panneA       = $reponse["code"] != 200;
+$signalements = $panneA ? [] : $reponse["donnees"];
+
+// SERVICE B : si il ne repond pas, la page s'affiche quand meme
+$reponse  = appeler("GET", SERVICE_B . "equipes");
+$panne    = $reponse["code"] != 200;
+$equipes  = $panne ? [] : $reponse["donnees"];
 $envoyees = []; // l'equipe envoyee pour chaque signalement : [2 => "Équipe Éclairage"]
-try {
-    $stmt = $pdo->query("SELECT * FROM equipe");
-    while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
-        $equipes[] = $row;
+if (!$panne) {
+    $reponse = appeler("GET", SERVICE_B . "interventions");
+    $panne   = $reponse["code"] != 200;
+    if (!$panne) {
+        foreach ($reponse["donnees"] as $row) {
+            $envoyees[$row["signalement_id"]] = $row["equipe"];
+        }
     }
-
-    $stmt = $pdo->query("SELECT intervention.signalement_id, equipe.nom
-                         FROM intervention
-                         JOIN equipe ON equipe.id = intervention.equipe_id");
-    while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
-        $envoyees[$row["signalement_id"]] = $row["nom"];
-    }
-} catch (PDOException $e) {
-    $panne = true;
 }
 
 $affectation = $_GET["affectation"] ?? ""; // resultat envoye par addIntervention.php
@@ -64,9 +55,14 @@ $affectation = $_GET["affectation"] ?? ""; // resultat envoye par addInterventio
        Un signalement « Nouveau » attend une équipe : vous pouvez aussi en choisir une vous-même.</p>
 
     <?php
+    if ($panneA && $affectation != "panneA") {
+        echo '<p class="erreur">Le service des signalements ne répond pas, réessayez plus tard.</p>';
+    }
     // Le resultat de l'affectation
     if ($panne || $affectation == "panne") {
         echo '<p class="erreur">Le service des équipes ne répond pas. Rien n\'a été changé, réessayez plus tard.</p>';
+    } elseif ($affectation == "panneA") {
+        echo '<p class="erreur">Le service des signalements ne répond pas. Rien n\'a été changé, réessayez plus tard.</p>';
     } elseif ($affectation == "occupee") {
         echo '<p class="erreur">Cette équipe est déjà occupée. Rien n\'a été changé, choisissez une autre équipe.</p>';
     } elseif ($affectation == "deja") {
@@ -91,7 +87,7 @@ $affectation = $_GET["affectation"] ?? ""; // resultat envoye par addInterventio
     </form>
 
     <?php
-    if ($mot != "" && count($signalements) == 0) {
+    if (!$panneA && $mot != "" && count($signalements) == 0) {
         echo '<p>Aucun signalement trouvé.</p>';
     }
     ?>

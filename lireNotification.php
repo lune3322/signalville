@@ -15,12 +15,11 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     require_once "csrf.php";
     verifierJeton();
 
-    require "bdd.php";
+    require_once "services.php";
 
-    // lu = 1 : les notifications de cette personne ne s'affichent plus
-    $sql  = "UPDATE notification SET lu = 1 WHERE utilisateur_id = :id";
-    $stmt = $pdo->prepare($sql);
-    $stmt->execute(["id" => $_SESSION["id"]]);
+    // Les notifications du citoyen sont dans le service A, celles du chef dans le service B
+    $service = $_SESSION["profil"] == "citoyen" ? SERVICE_A : SERVICE_B;
+    appeler("PUT", $service . "notifications?utilisateur_id=" . $_SESSION["id"]);
 }
 
 // Retour a son espace : citoyen.php ou chef.php

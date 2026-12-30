@@ -2,17 +2,14 @@
 // Morceau de page commun a citoyen.php et chef.php (comme entete.php) :
 // il affiche les notifications pas encore vues (lu = 0) de la personne connectee
 require_once "csrf.php"; // CORRECTION CSRF : pour jetonCsrf()
-$notifications = [];
-try {
-    $sql     = "SELECT * FROM notification WHERE utilisateur_id = :id AND lu = 0 ORDER BY id";
-    $requete = $pdo->prepare($sql);
-    $requete->execute(["id" => $_SESSION["id"]]);
-    while ($row = $requete->fetch(PDO::FETCH_ASSOC)) {
-        $notifications[] = $row;
-    }
-} catch (PDOException $e) {
-    // Pas de notifications, mais la page s'affiche quand meme
-}
+require_once "services.php";
+
+// Les notifications du citoyen sont dans le service A, celles du chef dans le service B
+$service = $_SESSION["profil"] == "citoyen" ? SERVICE_A : SERVICE_B;
+$reponse = appeler("GET", $service . "notifications?utilisateur_id=" . $_SESSION["id"]);
+
+// Service en panne : pas de notifications, mais la page s'affiche quand meme
+$notifications = $reponse["code"] == 200 ? $reponse["donnees"] : [];
 ?>
 <?php if (count($notifications) > 0) { ?>
     <section class="notifications">

@@ -46,3 +46,5 @@
     Résultat : copie du projet dans `signalville_securise` ; `csrf.php` et `demo/attaque_csrf.html` créés ; injection SQL, XSS, CSRF et IDOR corrigées, avec un commentaire « CORRECTION ... » devant chaque correction (`signalville` garde la version vulnérable)
 21. « explique la prochaine etape en bref », puis « Effectuez l'étape 1, puis arrêtez-vous : Limiter les essais de connexion et protéger la session »
     Résultat : `session.php` et `sql/ajout_tentative.sql` créés ; 5 essais de connexion maximum en 15 minutes (`traiterConnexion.php`, `connexion.php`, `sql/signalville.sql`) ; déconnexion après 30 minutes et cookie protégé (toutes les pages)
+22. « etape 8 » (services REST)
+    Résultat : copie du projet dans `signalville_services` ; `service_a/` et `service_b/` créés, chacun avec son API et sa base ; `services.php`, `sql/comptes.sql` et `API.md` créés ; les pages du site demandent leurs données aux services

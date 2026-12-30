@@ -14,14 +14,12 @@ if (!isset($_GET["id"])) {
     exit;
 }
 
-require "bdd.php";
+require_once "services.php";
 require_once "csrf.php"; // CORRECTION CSRF : pour jetonCsrf()
 
-// 1. Le signalement demande
-$sql  = "SELECT * FROM signalement WHERE id = :id";
-$stmt = $pdo->prepare($sql);
-$stmt->execute(["id" => $_GET["id"]]);
-$signalement = $stmt->fetch(PDO::FETCH_ASSOC);
+// 1. SERVICE A : le signalement demande. (int) : transforme en nombre, car on le met dans une adresse
+$reponse     = appeler("GET", SERVICE_A . "signalements/" . (int) $_GET["id"]);
+$signalement = $reponse["code"] == 200 ? $reponse["donnees"] : false;
 
 // CORRECTION IDOR : un citoyen ne peut ouvrir que SES signalements (l'agent les voit tous).
 // Si le signalement est a quelqu'un d'autre, on fait comme si il n'existait pas
@@ -29,41 +27,33 @@ if ($signalement && $_SESSION["profil"] == "citoyen" && $signalement["citoyen_id
     $signalement = false;
 }
 
-// Ce numero n'existe pas : retour a l'espace de l'utilisateur
+// Ce numero n'existe pas, ou A est en panne : retour a l'espace de l'utilisateur
 if (!$signalement) {
     header("Location: " . $_SESSION["profil"] . ".php");
     exit;
 }
 
-// 2. Ses commentaires, avec le prenom et le profil de l'auteur
-// JOIN relie les tables : commentaire -> utilisateur
+// 2. SERVICE A : ses commentaires, avec le prenom et le profil de l'auteur
 //elle selectionne les anciens commentaires de la disscussion avec le signalement 
-$sql = "SELECT commentaire.contenu, commentaire.date_creation,
-               utilisateur.prenom, utilisateur.profil
-        FROM commentaire
-        JOIN utilisateur ON utilisateur.id = commentaire.auteur_id
-        WHERE commentaire.signalement_id = :id
-        ORDER BY commentaire.id";
-$commentaires = $pdo->prepare($sql);
-$commentaires->execute(["id" => $signalement["id"]]);
+$reponse      = appeler("GET", SERVICE_A . "commentaires?signalement_id=" . $signalement["id"]);
+$commentaires = $reponse["code"] == 200 ? $reponse["donnees"] : [];
 $nombre = 0; // pour compter les commentaires affiches
 
-// 3. Pour l'agent seulement : les equipes et l'intervention (module B)
+// 3. SERVICE B : les equipes et l'intervention, pour l'agent seulement
 $panne = false;
 $affectation = $_GET["affectation"] ?? ""; // resultat envoye par addIntervention.php
 if ($_SESSION["profil"] == "agent") {
-    // try / catch : si le module B ne repond pas, la page s'affiche quand meme
-    try {
-        $equipes = $pdo->query("SELECT * FROM equipe");
-
-        $sql = "SELECT equipe.nom, intervention.statut, intervention.date_debut
-                FROM intervention
-                JOIN equipe ON equipe.id = intervention.equipe_id
-                WHERE intervention.signalement_id = :id";
-        $stmt = $pdo->prepare($sql);
-        $stmt->execute(["id" => $signalement["id"]]);
-        $intervention = $stmt->fetch(PDO::FETCH_ASSOC);
-    } catch (PDOException $e) {
+    // Si B ne repond pas, la page s'affiche quand meme
+    $intervention = false;
+    $equipes      = [];
+    $reponse = appeler("GET", SERVICE_B . "equipes");
+    if ($reponse["code"] == 200) {
+        $equipes = $reponse["donnees"];
+        $reponse = appeler("GET", SERVICE_B . "interventions?signalement_id=" . $signalement["id"]);
+    }
+    if ($reponse["code"] == 200) {
+        $intervention = $reponse["donnees"][0] ?? false; // la premiere ligne, ou false si il n'y en a pas
+    } else {
         $panne = true;
     }
 }
@@ -105,6 +95,8 @@ if ($_SESSION["profil"] == "agent") {
         // Le resultat de l'affectation
         if ($panne || $affectation == "panne") {
             echo '<p class="erreur">Le service des équipes ne répond pas. Rien n\'a été changé, réessayez plus tard.</p>';
+        } elseif ($affectation == "panneA") {
+            echo '<p class="erreur">Le service des signalements ne répond pas. Rien n\'a été changé, réessayez plus tard.</p>';
         } elseif ($affectation == "occupee") {
             echo '<p class="erreur">Cette équipe est déjà occupée. Rien n\'a été changé, choisissez une autre équipe.</p>';
         } elseif ($affectation == "deja") {
@@ -118,7 +110,7 @@ if ($_SESSION["profil"] == "agent") {
 
         <?php if (!$panne && $intervention) { ?>
             <p>
-                <strong><?php echo $intervention["nom"]; ?></strong>,
+                <strong><?php echo $intervention["equipe"]; ?></strong>,
                 intervention « <?php echo $intervention["statut"]; ?> »,
                 début le <?php echo $intervention["date_debut"]; ?>
             </p>
@@ -131,7 +123,7 @@ if ($_SESSION["profil"] == "agent") {
                 <label for="equipe_id">Affecter une équipe</label>
                 <select id="equipe_id" name="equipe_id" required>
                     <option value="">Choisissez</option>
-                    <?php while ($row = $equipes->fetch(PDO::FETCH_ASSOC)) { ?>
+                    <?php foreach ($equipes as $row) { ?>
                         <option value="<?php echo $row["id"]; ?>"><?php echo $row["nom"]; ?> (<?php echo $row["etat"]; ?>)</option>
                     <?php } ?>
                 </select>
@@ -143,12 +135,12 @@ if ($_SESSION["profil"] == "agent") {
 
     <h2>Commentaires</h2>
     <?php // CORRECTION XSS : le prenom et le commentaire sont affiches comme du texte ?>
-    <?php while ($row = $commentaires->fetch(PDO::FETCH_ASSOC)) { ?>
+    <?php foreach ($commentaires as $row) { ?>
         <?php $nombre++; ?>
         <div class="commentaire">
             <p class="infos">
-                <strong><?php echo htmlspecialchars($row["prenom"]); ?></strong>
-                (<?php echo $row["profil"]; ?>), le <?php echo $row["date_creation"]; ?>
+                <strong><?php echo htmlspecialchars($row["auteur_prenom"]); ?></strong>
+                (<?php echo $row["auteur_profil"]; ?>), le <?php echo $row["date_creation"]; ?>
             </p>
             <p class="texte"><?php echo htmlspecialchars($row["contenu"]); ?></p>
         </div>

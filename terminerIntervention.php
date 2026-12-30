@@ -1,6 +1,6 @@
 <?php
 // Cette page recoit le bouton "Terminer" de chef.php
-// Ici c'est le module B qui demande au module A de passer le signalement a "Résolu"
+// Le site demande au service B, et B demande au service A de passer le signalement a "Résolu"
 // CORRECTION SESSION : session.php demarre la session avec les protections
 require "session.php";
 
@@ -20,68 +20,19 @@ if (!isset($_POST["intervention_id"])) {
 require_once "csrf.php";
 verifierJeton();
 
-require "bdd.php";
+require_once "services.php";
 
-// 1. MODULE B : chercher l'intervention
-// equipe.chef_id = :chef_id : un chef ne peut pas terminer l'intervention d'un autre chef
-$sql = "SELECT intervention.id, intervention.statut,
-               intervention.signalement_id, intervention.equipe_id, equipe.specialite
-        FROM intervention
-        JOIN equipe ON equipe.id = intervention.equipe_id
-        WHERE intervention.id = :id AND equipe.chef_id = :chef_id";
-$stmt = $pdo->prepare($sql);
-$stmt->execute(["id" => $_POST["intervention_id"], "chef_id" => $_SESSION["id"]]);
-$intervention = $stmt->fetch(PDO::FETCH_ASSOC);
+// SERVICE B : on envoie le numero du chef, B verifie que l'intervention est a une de ses equipes.
+// (int) : transforme en nombre, car on le met dans une adresse
+$reponse = appeler("PUT", SERVICE_B . "interventions/" . (int) $_POST["intervention_id"], [
+    "statut"  => "Terminée",
+    "chef_id" => $_SESSION["id"]
+]);
 
-if (!$intervention) {
-    header("Location: chef.php?resultat=inconnue");
-    exit;
-}
+// B repond avec un mot : ok, suivant, deja, inconnue ou panne (A ne repond pas).
+// Si B lui-meme ne repond pas, il n'y a pas de mot
+$resultat = $reponse["donnees"]["resultat"] ?? "panneB";
 
-// Deja terminee : il n'y a rien a faire
-if ($intervention["statut"] != "En cours") {
-    header("Location: chef.php?resultat=deja");
-    exit;
-}
-
-// 2. MODULE A : le signalement est resolu
-try {
-    $sql  = "UPDATE signalement SET statut = 'Résolu' WHERE id = :id";
-    $stmt = $pdo->prepare($sql);
-    $stmt->execute(["id" => $intervention["signalement_id"]]);
-} catch (PDOException $e) {
-    // Module A en panne : on s'arrete ici, l'intervention reste "En cours"
-    header("Location: chef.php?resultat=panne");
-    exit;
-}
-
-// 3. MODULE B : le module A a reussi, donc on termine l'intervention
-$sql  = "UPDATE intervention SET statut = 'Terminée', date_fin = CURDATE() WHERE id = :id";
-$stmt = $pdo->prepare($sql);
-$stmt->execute(["id" => $intervention["id"]]);
-
-// L'equipe est de nouveau libre
-$sql  = "UPDATE equipe SET etat = 'Disponible' WHERE id = :id";
-$stmt = $pdo->prepare($sql);
-$stmt->execute(["id" => $intervention["equipe_id"]]);
-
-// 4. MODULE A : prevenir le citoyen que son probleme est regle
-$sql  = "SELECT titre, citoyen_id FROM signalement WHERE id = :id";
-$stmt = $pdo->prepare($sql);
-$stmt->execute(["id" => $intervention["signalement_id"]]);
-$signalement = $stmt->fetch(PDO::FETCH_ASSOC);
-
-require_once "notification.php";
-$message = "Votre problème « " . $signalement["titre"] . " » est réglé.";
-envoyerNotification($pdo, $signalement["citoyen_id"], $message, $intervention["signalement_id"]);
-
-// 5. L'equipe est libre : elle part sur le signalement suivant de sa specialite, si il y en a un
-require "affectationAuto.php";
-if (affecterAutomatiquement($pdo, $intervention["specialite"])) {
-    header("Location: chef.php?resultat=suivant");
-    exit;
-}
-
-header("Location: chef.php?resultat=ok");
+header("Location: chef.php?resultat=" . $resultat);
 exit;
 ?>

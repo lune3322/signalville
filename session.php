@@ -1,8 +1,8 @@
 <?php
 // CORRECTION SESSION : toutes les pages utilisent ce fichier a la place de session_start()
 
-// Un nom a part : la connexion de la version vulnerable ne sert pas ici, et l'inverse
-session_name("SIGNALVILLE_SECURISE");
+// Un nom a part : la connexion des autres versions du projet ne sert pas ici, et l'inverse
+session_name("SIGNALVILLE_SERVICES");
 
 // httponly : JavaScript ne peut pas lire le cookie, donc un script XSS ne peut pas le voler
 // samesite : le navigateur n'envoie pas le cookie avec un formulaire venu d'un autre site

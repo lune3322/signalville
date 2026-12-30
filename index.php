@@ -1,18 +1,17 @@
 <?php
 // CORRECTION SESSION : session.php demarre la session avec les protections
 require "session.php";
-// On recupere la connexion $pdo creee dans bdd.php
-require "bdd.php";
+// appeler() et l'adresse des 2 services
+require_once "services.php";
 
 // Tableau associatif : un compteur par statut (Cours ch.6, slide 64)
 $compteurs = ["Nouveau" => 0, "En cours" => 0, "Résolu" => 0];
 
-// On demande a MySQL combien il y a de signalements pour chaque statut
-$stmt = $pdo->query("SELECT statut, COUNT(*) AS total FROM signalement GROUP BY statut");
-
-// On parcourt les resultats ligne par ligne (Cours ch.5, slide 84)
-while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
-    $compteurs[$row["statut"]] = $row["total"];
+// SERVICE A : combien de signalements pour chaque statut ?
+$reponse = appeler("GET", SERVICE_A . "compteurs");
+$panne   = $reponse["code"] != 200;
+if (!$panne) {
+    $compteurs = $reponse["donnees"];
 }
 ?>
 
@@ -38,9 +37,12 @@ while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
         <a href="formSignalement.php" class="bouton">Signaler un problème</a>
     </section>
 
-    <!-- Les chiffres viennent de la base de donnees -->
+    <!-- Les chiffres viennent du service A -->
     <section>
         <h2>Où en sont les signalements ?</h2>
+        <?php if ($panne) { ?>
+            <p class="erreur">Le service des signalements ne répond pas, réessayez plus tard.</p>
+        <?php } else { ?>
         <div class="compteurs">
             <div class="compteur nouveau">
                 <strong><?php echo $compteurs["Nouveau"]; ?></strong>
@@ -58,6 +60,7 @@ while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
                 <p>La réparation est terminée.</p>
             </div>
         </div>
+        <?php } ?>
     </section>
 </main>
 

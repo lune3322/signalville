@@ -23,13 +23,11 @@ verifierJeton();
 $contenu        = trim($_POST["contenu"]);
 $signalement_id = $_POST["signalement_id"];
 
-require "bdd.php";
+require_once "services.php";
 
-// 2. Verifier que le signalement existe
-$sql  = "SELECT id, citoyen_id FROM signalement WHERE id = :id";
-$stmt = $pdo->prepare($sql);
-$stmt->execute(["id" => $signalement_id]);
-$signalement = $stmt->fetch(PDO::FETCH_ASSOC);
+// 2. SERVICE A : verifier que le signalement existe. (int) : transforme en nombre, car on le met dans une adresse
+$reponse     = appeler("GET", SERVICE_A . "signalements/" . (int) $signalement_id);
+$signalement = $reponse["code"] == 200 ? $reponse["donnees"] : false;
 
 // CORRECTION IDOR : un citoyen ne peut commenter que SES signalements (l'agent peut tous les commenter)
 if ($signalement && $_SESSION["profil"] == "citoyen" && $signalement["citoyen_id"] != $_SESSION["id"]) {
@@ -42,17 +40,15 @@ if (!$signalement) {
 }
 
 
-// 4. Enregistrer. L'auteur est la personne connectee, CURDATE() donne la date du jour
-try {
-    $sql = "INSERT INTO commentaire (contenu, date_creation, signalement_id, auteur_id)
-            VALUES (:contenu, CURDATE(), :signalement_id, :auteur_id)";
-    $stmt = $pdo->prepare($sql);
-    $stmt->execute([
-        "contenu"        => $contenu,
-        "signalement_id" => $signalement["id"],
-        "auteur_id"      => $_SESSION["id"]
-    ]);
-} catch (PDOException $e) {
+// 4. SERVICE A : enregistrer. L'auteur est la personne connectee
+$reponse = appeler("POST", SERVICE_A . "commentaires", [
+    "contenu"        => $contenu,
+    "signalement_id" => $signalement["id"],
+    "auteur_id"      => $_SESSION["id"],
+    "auteur_prenom"  => $_SESSION["prenom"],
+    "auteur_profil"  => $_SESSION["profil"]
+]);
+if ($reponse["code"] != 201) {
     header("Location: signalement.php?id=" . $signalement["id"] . "&erreur=1");
     exit;
 }

@@ -4,7 +4,7 @@
 $host     = "localhost";
 $user     = "root";
 $password = "";
-$dbname   = "signalville";
+$dbname   = "signalville_comptes";
 $port     = 3306;
 
 // Data Source Name (DSN). charset=utf8mb4 : pour bien afficher les accents

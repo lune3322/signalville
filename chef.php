@@ -8,28 +8,22 @@ if (!isset($_SESSION["profil"]) || $_SESSION["profil"] != "chef") {
     exit;
 }
 
-require "bdd.php";
+require_once "services.php";
 require_once "csrf.php"; // CORRECTION CSRF : pour jetonCsrf()
 
-// 1. Les equipes de ce chef
-$sql     = "SELECT * FROM equipe WHERE chef_id = :id";
-$equipes = $pdo->prepare($sql);
-$equipes->execute(["id" => $_SESSION["id"]]);
-
-// 2. Les interventions de ses equipes.
-// JOIN relie les tables : intervention -> equipe et intervention -> signalement
-$sql = "SELECT intervention.id, intervention.statut, intervention.date_debut, intervention.date_fin,
-               equipe.nom, signalement.titre, signalement.adresse
-        FROM intervention
-        JOIN equipe      ON equipe.id = intervention.equipe_id
-        JOIN signalement ON signalement.id = intervention.signalement_id
-        WHERE equipe.chef_id = :id";
-$panne = false;
-// try / catch : si le module A (signalement) ne repond pas, la page s'affiche quand meme
-try {
-    $interventions = $pdo->prepare($sql);
-    $interventions->execute(["id" => $_SESSION["id"]]);
-} catch (PDOException $e) {
+// SERVICE B : ses equipes et leurs interventions. Le service A n'est pas utile ici :
+// le titre et l'adresse du signalement sont copies dans l'intervention
+$panne         = false;
+$equipes       = [];
+$interventions = [];
+$reponse = appeler("GET", SERVICE_B . "equipes?chef_id=" . $_SESSION["id"]);
+if ($reponse["code"] == 200) {
+    $equipes = $reponse["donnees"];
+    $reponse = appeler("GET", SERVICE_B . "interventions?chef_id=" . $_SESSION["id"]);
+}
+if ($reponse["code"] == 200) {
+    $interventions = $reponse["donnees"];
+} else {
     $panne = true;
 }
 
@@ -55,7 +49,9 @@ $resultat = $_GET["resultat"] ?? ""; // resultat envoye par terminerIntervention
 
     <?php
     // Le resultat du bouton "Terminer"
-    if ($panne || $resultat == "panne") {
+    if ($panne || $resultat == "panneB") {
+        echo '<p class="erreur">Le service des équipes ne répond pas. Rien n\'a été changé, réessayez plus tard.</p>';
+    } elseif ($resultat == "panne") {
         echo '<p class="erreur">Le service des signalements ne répond pas. Rien n\'a été changé, réessayez plus tard.</p>';
     } elseif ($resultat == "inconnue") {
         echo '<p class="erreur">Cette intervention n\'existe pas dans vos équipes.</p>';
@@ -80,7 +76,7 @@ $resultat = $_GET["resultat"] ?? ""; // resultat envoye par terminerIntervention
             <th>Spécialité</th>
             <th>État</th>
         </tr>
-        <?php while ($row = $equipes->fetch(PDO::FETCH_ASSOC)) { ?>
+        <?php foreach ($equipes as $row) { ?>
         <tr>
             <td><?php echo $row["id"]; ?></td>
             <td><?php echo $row["nom"]; ?></td>
@@ -106,12 +102,12 @@ $resultat = $_GET["resultat"] ?? ""; // resultat envoye par terminerIntervention
             <th>Action</th>
         </tr>
         <?php // CORRECTION XSS : htmlspecialchars sur tout ce que le citoyen a tape ?>
-        <?php while ($row = $interventions->fetch(PDO::FETCH_ASSOC)) { ?>
+        <?php foreach ($interventions as $row) { ?>
         <tr>
             <td><?php echo $row["id"]; ?></td>
             <td><?php echo htmlspecialchars($row["titre"]); ?></td>
             <td><?php echo htmlspecialchars($row["adresse"]); ?></td>
-            <td><?php echo $row["nom"]; ?></td>
+            <td><?php echo $row["equipe"]; ?></td>
             <td class="date"><?php echo $row["date_debut"]; ?></td>
             <td class="date"><?php echo $row["date_fin"]; ?></td>
             <td><?php echo $row["statut"]; ?></td>

@@ -74,32 +74,21 @@ if (
         exit;
     }
 }
-// Base de données : connexion PDO et insertion SQL
-
-try {
-    require "bdd.php";
-    $sql = "INSERT INTO signalement
-            (titre, description, categorie, adresse, photo, statut, date_creation, citoyen_id)
-            VALUES
-            (:titre, :description, :categorie, :adresse, :photo, 'Nouveau', CURDATE(), :citoyen_id)";
-    // PHP / Base de données : préparer puis exécuter la requête SQL
-    $stmt = $pdo->prepare($sql);
-    $stmt->execute([
-        "titre" => $titre,
-        "description" => $description,
-        "categorie" => $categorie,
-        "adresse" => $adresse,
-        "photo" => $photo,
-        "citoyen_id" => $_SESSION["id"]
-    ]);
-} catch (PDOException $e) {
-    // PHP : gestion des exceptions
+// SERVICE A : enregistrer le signalement. Il demande lui-meme une equipe au service B (affectation automatique)
+require_once "services.php";
+$reponse = appeler("POST", SERVICE_A . "signalements", [
+    "titre" => $titre,
+    "description" => $description,
+    "categorie" => $categorie,
+    "adresse" => $adresse,
+    "photo" => $photo,
+    "citoyen_id" => $_SESSION["id"]
+]);
+// 201 : cree. Un autre code, ou 0 : le service A est en panne
+if ($reponse["code"] != 201) {
     header("Location: formSignalement.php?erreur=bd");
     exit;
 }
-// Affectation automatique : si une equipe de cette categorie est libre, elle part tout de suite
-require "affectationAuto.php";
-affecterAutomatiquement($pdo, $categorie);
 
 // HTTP : redirection après l'enregistrement
 header("Location: citoyen.php");

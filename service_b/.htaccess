@@ -1,0 +1,9 @@
+# Configuration Apache (Cours ch.8, slide 124)
+RewriteEngine On
+
+# On ne peut pas ouvrir directement un fichier du service (bdd.php, sql...) : seulement /api/...
+RewriteCond %{ENV:REDIRECT_STATUS} ^$
+RewriteRule !^api/ - [F]
+
+# Toutes les adresses /api/... arrivent dans routeur.php
+RewriteRule ^api/ routeur.php [L]

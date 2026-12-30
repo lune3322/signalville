@@ -86,6 +86,10 @@ try {
     header("Location: formSignalement.php?erreur=bd");
     exit;
 }
+// Affectation automatique : si une equipe de cette categorie est libre, elle part tout de suite
+require "affectationAuto.php";
+affecterAutomatiquement($pdo, $categorie);
+
 // HTTP : redirection après l'enregistrement
 header("Location: citoyen.php");
 exit;

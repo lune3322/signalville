@@ -1,0 +1,24 @@
+<?php
+// Cette page recoit le bouton "J'ai vu" de mesNotifications.php
+session_start();
+
+// Seuls le citoyen et le chef ont des notifications
+if (!isset($_SESSION["profil"]) || ($_SESSION["profil"] != "citoyen" && $_SESSION["profil"] != "chef")) {
+    header("Location: connexion.php");
+    exit;
+}
+
+// Si on ouvre cette page sans cliquer sur le bouton, on ne change rien
+if ($_SERVER["REQUEST_METHOD"] == "POST") {
+    require "bdd.php";
+
+    // lu = 1 : les notifications de cette personne ne s'affichent plus
+    $sql  = "UPDATE notification SET lu = 1 WHERE utilisateur_id = :id";
+    $stmt = $pdo->prepare($sql);
+    $stmt->execute(["id" => $_SESSION["id"]]);
+}
+
+// Retour a son espace : citoyen.php ou chef.php
+header("Location: " . $_SESSION["profil"] . ".php");
+exit;
+?>

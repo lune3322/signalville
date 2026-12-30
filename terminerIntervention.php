@@ -20,7 +20,7 @@ require "bdd.php";
 // 1. MODULE B : chercher l'intervention
 // equipe.chef_id = :chef_id : un chef ne peut pas terminer l'intervention d'un autre chef
 $sql = "SELECT intervention.id, intervention.statut,
-               intervention.signalement_id, intervention.equipe_id
+               intervention.signalement_id, intervention.equipe_id, equipe.specialite
         FROM intervention
         JOIN equipe ON equipe.id = intervention.equipe_id
         WHERE intervention.id = :id AND equipe.chef_id = :chef_id";
@@ -59,6 +59,23 @@ $stmt->execute(["id" => $intervention["id"]]);
 $sql  = "UPDATE equipe SET etat = 'Disponible' WHERE id = :id";
 $stmt = $pdo->prepare($sql);
 $stmt->execute(["id" => $intervention["equipe_id"]]);
+
+// 4. MODULE A : prevenir le citoyen que son probleme est regle
+$sql  = "SELECT titre, citoyen_id FROM signalement WHERE id = :id";
+$stmt = $pdo->prepare($sql);
+$stmt->execute(["id" => $intervention["signalement_id"]]);
+$signalement = $stmt->fetch(PDO::FETCH_ASSOC);
+
+require_once "notification.php";
+$message = "Votre problème « " . $signalement["titre"] . " » est réglé.";
+envoyerNotification($pdo, $signalement["citoyen_id"], $message, $intervention["signalement_id"]);
+
+// 5. L'equipe est libre : elle part sur le signalement suivant de sa specialite, si il y en a un
+require "affectationAuto.php";
+if (affecterAutomatiquement($pdo, $intervention["specialite"])) {
+    header("Location: chef.php?resultat=suivant");
+    exit;
+}
 
 header("Location: chef.php?resultat=ok");
 exit;

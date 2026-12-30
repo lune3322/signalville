@@ -47,8 +47,8 @@ $affectation = $_GET["affectation"] ?? ""; // resultat envoye par addInterventio
 
 <main>
     <h1>Bonjour <?php echo $_SESSION["prenom"]; ?></h1>
-    <p>Vous voyez tous les signalements et toutes les équipes.
-       Choisissez une équipe pour chaque signalement « Nouveau ».</p>
+    <p>Les équipes sont affectées automatiquement selon la catégorie, dans l'ordre d'arrivée.
+       Un signalement « Nouveau » attend une équipe : vous pouvez aussi en choisir une vous-même.</p>
 
     <?php
     // Le resultat de l'affectation

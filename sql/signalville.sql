@@ -33,6 +33,14 @@ CREATE TABLE commentaire (id INT PRIMARY KEY AUTO_INCREMENT,
                           signalement_id INT,
                           auteur_id INT);
 
+/* Les notifications du citoyen et du chef. lu = 0 (pas encore vue) ou 1 (vue) */
+CREATE TABLE notification (id INT PRIMARY KEY AUTO_INCREMENT,
+                           message VARCHAR(255),
+                           date_creation DATE,
+                           lu INT,
+                           utilisateur_id INT,
+                           signalement_id INT);
+
 /* MODULE B : les equipes. etat = Disponible ou Occupée */
 CREATE TABLE equipe (id INT PRIMARY KEY AUTO_INCREMENT,
                      nom VARCHAR(50),

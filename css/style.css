@@ -148,6 +148,18 @@ h2 { margin: 48px 0 16px; }
 .lien { margin: 16px 0 0; }
 .lien a { color: var(--bleu); }
 
+/* ===== Notifications du citoyen et du chef ===== */
+.notifications {
+    margin: 16px 0 24px;
+    padding: 20px;
+    background-color: white;
+    border: 1px solid var(--vert);
+    border-left: 6px solid var(--vert);
+    border-radius: 8px;
+}
+.notifications h2 { margin: 0 0 8px; font-size: 20px; color: var(--vert); }
+.notifications p { margin: 0 0 12px; }
+
 /* ===== Page d'un signalement ===== */
 .detail, .commentaire {
     margin: 16px 0;

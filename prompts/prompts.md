@@ -36,3 +36,7 @@
     Résultat : `terminerIntervention.php` créé ; `chef.php` modifié (intervention terminée, équipe disponible, signalement résolu)
 16. « je veux que tu fasse comme ca rajoute laffectation dans une colonne » (avec une image de la colonne « Équipe »)
     Résultat : colonne « Équipe » dans `agent.php` ; `addIntervention.php` et `css/style.css` modifiés
+17. « je veux que des que le chef finie une tache une notif senvoie au citoyen que son probleme est regler laisse lagent mais je veux rendre automatique pour laffectationdes equipes a un signalement [...] par priorites du premier arrivee premier servi selon les categories »
+    Résultat : `affectationAuto.php`, `lireNotification.php` et `sql/ajout_notification.sql` créés ; `addSignalement.php`, `terminerIntervention.php`, `citoyen.php`, `chef.php`, `agent.php`, `css/style.css` et `sql/signalville.sql` modifiés
+18. « je veux que le chef a chaque fois quil recoit une tache il recoit une notif »
+    Résultat : `notification.php` et `mesNotifications.php` créés ; `affectationAuto.php`, `addIntervention.php`, `terminerIntervention.php`, `lireNotification.php`, `citoyen.php` et `chef.php` modifiés

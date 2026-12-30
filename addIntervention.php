@@ -18,7 +18,7 @@ if (!isset($_POST["signalement_id"]) || !isset($_POST["equipe_id"])) {
 require "bdd.php";
 
 // 1. MODULE A : chercher le signalement
-$sql  = "SELECT id, statut FROM signalement WHERE id = :id";
+$sql  = "SELECT id, titre, statut FROM signalement WHERE id = :id";
 $stmt = $pdo->prepare($sql);
 $stmt->execute(["id" => $_POST["signalement_id"]]);
 $signalement = $stmt->fetch(PDO::FETCH_ASSOC);
@@ -43,7 +43,7 @@ if ($signalement["statut"] != "Nouveau") {
 
 // 2. MODULE B : verifier l'equipe, puis creer l'intervention
 try {
-    $sql  = "SELECT id, etat FROM equipe WHERE id = :id";
+    $sql  = "SELECT id, nom, etat, chef_id FROM equipe WHERE id = :id";
     $stmt = $pdo->prepare($sql);
     $stmt->execute(["id" => $_POST["equipe_id"]]);
     $equipe = $stmt->fetch(PDO::FETCH_ASSOC);
@@ -80,6 +80,11 @@ try {
 $sql  = "UPDATE signalement SET statut = 'En cours' WHERE id = :id";
 $stmt = $pdo->prepare($sql);
 $stmt->execute(["id" => $signalement["id"]]);
+
+// 4. Prevenir le chef de cette equipe
+require_once "notification.php";
+$message = "Nouvelle tâche pour " . $equipe["nom"] . " : « " . $signalement["titre"] . " ».";
+envoyerNotification($pdo, $equipe["chef_id"], $message, $signalement["id"]);
 
 header($retour . "ok");
 exit;

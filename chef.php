@@ -60,8 +60,13 @@ $resultat = $_GET["resultat"] ?? ""; // resultat envoye par terminerIntervention
         echo '<p class="erreur">Cette intervention est déjà terminée.</p>';
     } elseif ($resultat == "ok") {
         echo '<p class="succes">L\'intervention est terminée. Le signalement est « Résolu » et l\'équipe est disponible.</p>';
+    } elseif ($resultat == "suivant") {
+        echo '<p class="succes">L\'intervention est terminée. Le signalement est « Résolu » et une équipe part sur le signalement suivant.</p>';
     }
     ?>
+
+    <!-- Les notifications : une de ses equipes a recu une nouvelle tache -->
+    <?php require "mesNotifications.php"; ?>
 
     <h2>Mes équipes</h2>
     <div class="tableau">

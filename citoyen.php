@@ -46,7 +46,7 @@ $stmt->execute(["id" => $_SESSION["id"]]);
         <?php while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) { ?>
         <tr>
             <td><?php echo $row["id"]; ?></td>
-            <td><?php echo $row["titre"]; ?></td>
+            <td><a href="signalement.php?id=<?php echo $row["id"]; ?>"><?php echo $row["titre"]; ?></a></td>
             <td><?php echo $row["categorie"]; ?></td>
             <td><?php echo $row["adresse"]; ?></td>
             <td><?php echo $row["date_creation"]; ?></td>

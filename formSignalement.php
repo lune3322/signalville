@@ -46,6 +46,7 @@ if (!isset($_SESSION["profil"]) || $_SESSION["profil"] != "citoyen") {
             <input type="text" id="titre" name="titre" maxlength="100" required>
 
             <label for="description">Description</label>
+            <!-- donne la main decrire plusieurs lignes -->
             <textarea id="description" name="description" rows="4" maxlength="400" required></textarea>
 
             <label for="categorie">Catégorie</label>

@@ -14,7 +14,6 @@
    
     <form action="traiterConnexion.php" method="POST" class="carte">
         <h1>Se connecter</h1>
-         <!-- bob -->
         <?php if (isset($_GET["erreur"])) { ?>
             <p class="erreur">Email ou mot de passe incorrect.</p>
         <?php } ?>

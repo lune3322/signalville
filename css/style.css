@@ -136,6 +136,30 @@ h2 { margin: 48px 0 16px; }
     border-radius: 5px;
 }
 
+/* ===== Page d'un signalement ===== */
+.detail, .commentaire {
+    margin: 16px 0;
+    padding: 20px;
+    background-color: white;
+    border: 1px solid var(--bordure);
+    border-radius: 8px;
+}
+.detail h1 { margin: 12px 0 0; overflow-wrap: anywhere; }
+.detail img { max-width: 100%; max-height: 400px; border-radius: 5px; }
+.statut {
+    display: inline-block;
+    padding: 4px 12px;
+    font-weight: bold;
+    color: white;
+    background-color: var(--bleu);
+    border-radius: 5px;
+}
+.infos { margin: 0; color: var(--gris); }
+/* pre-line garde les retours a la ligne tapes dans le formulaire */
+.texte { margin: 12px 0; white-space: pre-line; overflow-wrap: anywhere; }
+.commentaire .texte { margin: 6px 0 0; }
+.large { max-width: none; }
+
 /* ===== Tableaux ===== */
 .tableau { overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; background-color: white; }

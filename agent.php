@@ -42,7 +42,7 @@ $equipes      = $pdo->query("SELECT * FROM equipe");
         <?php while ($row = $signalements->fetch(PDO::FETCH_ASSOC)) { ?>
         <tr>
             <td><?php echo $row["id"]; ?></td>
-            <td><?php echo $row["titre"]; ?></td>
+            <td><a href="signalement.php?id=<?php echo $row["id"]; ?>"><?php echo $row["titre"]; ?></a></td>
             <td><?php echo $row["categorie"]; ?></td>
             <td><?php echo $row["adresse"]; ?></td>
             <td><?php echo $row["date_creation"]; ?></td>

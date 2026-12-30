@@ -18,3 +18,11 @@
 7. « ou se situe la partie ajout des signalement », puis « donne les noms de fichiers que tu vas ajouter ou modifier »
 8. « pout cette etape je veux que tu ecrive devant chaque bloc dinstuctions ajoutees un commentaire "debut de yakout " et fait le »
    Résultat : `formSignalement.php`, `addSignalement.php` et le dossier `upload/` créés ; `citoyen.php`, `index.php` et `css/style.css` modifiés
+
+## 30/12/2026
+9. « jai remarque que les chefs dequipe ne pourront pas voir qui sont dans leurs equipes est ce un probleme », puis « mais si meme le membre doit se connecter »
+   Résultat : un profil « membre » ajouté, puis retiré
+10. « enlve ce point du membre on verra plus tard »
+    Résultat : retour aux 3 profils (citoyen, chef, agent)
+11. « cest quoi la page sun signalement avec commentaire », puis « Effectuez l'étape 2, puis arrêtez-vous : Page d'un signalement avec ses commentaires »
+    Résultat : `signalement.php` et `addCommentaire.php` créés ; `citoyen.php`, `agent.php` et `css/style.css` modifiés (failles IDOR, XSS et CSRF laissées pour la démonstration)

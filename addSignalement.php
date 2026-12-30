@@ -1,4 +1,3 @@
-
 <?php
 // PHP : gestion des sessions
 session_start();
@@ -65,8 +64,9 @@ if (
     }
 }
 // Base de données : connexion PDO et insertion SQL
-require "bdd.php";
+
 try {
+    require "bdd.php";
     $sql = "INSERT INTO signalement
             (titre, description, categorie, adresse, photo, statut, date_creation, citoyen_id)
             VALUES

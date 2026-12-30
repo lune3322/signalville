@@ -1,5 +1,6 @@
 <?php
-session_start();
+// CORRECTION SESSION : session.php demarre la session avec les protections
+require "session.php";
 
 // Seul le profil "citoyen" peut voir cette page
 if (!isset($_SESSION["profil"]) || $_SESSION["profil"] != "citoyen") {

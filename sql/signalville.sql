@@ -41,6 +41,11 @@ CREATE TABLE notification (id INT PRIMARY KEY AUTO_INCREMENT,
                            utilisateur_id INT,
                            signalement_id INT);
 
+/* Les mots de passe faux : une ligne par essai rate. DATETIME = la date et l'heure */
+CREATE TABLE tentative (id INT PRIMARY KEY AUTO_INCREMENT,
+                        email VARCHAR(100),
+                        date_tentative DATETIME);
+
 /* MODULE B : les equipes. etat = Disponible ou Occupée */
 CREATE TABLE equipe (id INT PRIMARY KEY AUTO_INCREMENT,
                      nom VARCHAR(50),

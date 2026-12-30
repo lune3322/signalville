@@ -1,5 +1,6 @@
 <?php
-session_start();
+// CORRECTION SESSION : session.php demarre la session avec les protections
+require "session.php";
 
 // Seul le profil "chef" peut voir cette page si ils essaient dacceder sans connexion non autorisee
 if (!isset($_SESSION["profil"]) || $_SESSION["profil"] != "chef") {

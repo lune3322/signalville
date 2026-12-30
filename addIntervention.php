@@ -1,7 +1,8 @@
 <?php
 // Cette page recoit le formulaire "Affecter" de agent.php et de signalement.php
 // C'est l'operation commune : le module A demande au module B de creer une intervention
-session_start();
+// CORRECTION SESSION : session.php demarre la session avec les protections
+require "session.php";
 
 // Seul l'agent peut affecter une equipe
 if (!isset($_SESSION["profil"]) || $_SESSION["profil"] != "agent") {

@@ -1,6 +1,7 @@
 <?php
 // Cette page recoit le formulaire de signalement.php
-session_start();
+// CORRECTION SESSION : session.php demarre la session avec les protections
+require "session.php";
 
 // Seuls le citoyen et l'agent (module A) peuvent commenter probleme de securite un autre citoyen peut commenter en changeant un id qui nest pas le sien (corrige plus bas, IDOR)
 if (!isset($_SESSION["profil"]) || ($_SESSION["profil"] != "citoyen" && $_SESSION["profil"] != "agent")) {

@@ -1,6 +1,7 @@
 <?php
 // PHP : gestion des sessions
-session_start();
+// CORRECTION SESSION : session.php demarre la session avec les protections
+require "session.php";
 // PHP : conditions et redirection HTTP
 if (!isset($_SESSION["profil"]) || $_SESSION["profil"] != "citoyen") {
     header("Location: connexion.php");

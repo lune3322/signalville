@@ -1,7 +1,8 @@
 <?php
 // Nawel : nouvelle page, le formulaire pour creer un compte citoyen
 // Nawel : session_start avant le html, entete.php en a besoin (Cours ch.6, slide 125)
-session_start();
+// CORRECTION SESSION : session.php demarre la session avec les protections
+require "session.php";
 ?>
 <!DOCTYPE html>
 <html lang="fr">

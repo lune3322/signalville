@@ -1,4 +1,7 @@
-<?php session_start(); ?>
+<?php
+// CORRECTION SESSION : session.php demarre la session avec les protections
+require "session.php";
+?>
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -14,8 +17,15 @@
    
     <form action="traiterConnexion.php" method="POST" class="carte">
         <h1>Se connecter</h1>
-        <?php if (isset($_GET["erreur"])) { ?>
+        <?php // CORRECTION CONNEXION : message quand il y a eu trop d'essais ?>
+        <?php if (isset($_GET["erreur"]) && $_GET["erreur"] == "bloque") { ?>
+            <p class="erreur">Trop d'essais. Réessayez dans 15 minutes.</p>
+        <?php } elseif (isset($_GET["erreur"])) { ?>
             <p class="erreur">Email ou mot de passe incorrect.</p>
+        <?php } ?>
+        <?php // CORRECTION SESSION : message apres 30 minutes sans activite ?>
+        <?php if (isset($_GET["expiree"])) { ?>
+            <p class="erreur">Votre session a expiré. Reconnectez-vous.</p>
         <?php } ?>
         <!-- Nawel : message affiche apres une inscription reussie, $_GET (Cours ch.6, slide 87) -->
         <?php if (isset($_GET["inscription"])) { ?>

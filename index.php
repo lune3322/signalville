@@ -1,5 +1,6 @@
 <?php
-session_start(); 
+// CORRECTION SESSION : session.php demarre la session avec les protections
+require "session.php";
 // On recupere la connexion $pdo creee dans bdd.php
 require "bdd.php";
 

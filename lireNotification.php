@@ -1,6 +1,7 @@
 <?php
 // Cette page recoit le bouton "J'ai vu" de mesNotifications.php
-session_start();
+// CORRECTION SESSION : session.php demarre la session avec les protections
+require "session.php";
 
 // Seuls le citoyen et le chef ont des notifications
 if (!isset($_SESSION["profil"]) || ($_SESSION["profil"] != "citoyen" && $_SESSION["profil"] != "chef")) {

@@ -44,3 +44,5 @@
     Résultat : recherche ajoutée dans `citoyen.php` (injection SQL laissée pour la démonstration) et dans `agent.php` (version protégée avec `prepare`) ; `css/style.css` modifié
 20. « fait les 4 failles et ecrit un commentaire devant chaque que tu regle ce probleme »
     Résultat : copie du projet dans `signalville_securise` ; `csrf.php` et `demo/attaque_csrf.html` créés ; injection SQL, XSS, CSRF et IDOR corrigées, avec un commentaire « CORRECTION ... » devant chaque correction (`signalville` garde la version vulnérable)
+21. « explique la prochaine etape en bref », puis « Effectuez l'étape 1, puis arrêtez-vous : Limiter les essais de connexion et protéger la session »
+    Résultat : `session.php` et `sql/ajout_tentative.sql` créés ; 5 essais de connexion maximum en 15 minutes (`traiterConnexion.php`, `connexion.php`, `sql/signalville.sql`) ; déconnexion après 30 minutes et cookie protégé (toutes les pages)

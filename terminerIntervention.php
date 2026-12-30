@@ -1,7 +1,8 @@
 <?php
 // Cette page recoit le bouton "Terminer" de chef.php
 // Ici c'est le module B qui demande au module A de passer le signalement a "Résolu"
-session_start();
+// CORRECTION SESSION : session.php demarre la session avec les protections
+require "session.php";
 
 // Seul le chef peut terminer une intervention
 if (!isset($_SESSION["profil"]) || $_SESSION["profil"] != "chef") {

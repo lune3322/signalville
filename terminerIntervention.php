@@ -15,6 +15,10 @@ if (!isset($_POST["intervention_id"])) {
     exit;
 }
 
+// CORRECTION CSRF : on refuse la demande si le jeton est absent ou faux
+require_once "csrf.php";
+verifierJeton();
+
 require "bdd.php";
 
 // 1. MODULE B : chercher l'intervention

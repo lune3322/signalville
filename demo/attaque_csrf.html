@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Démonstration CSRF</title>
+</head>
+<body>
+    <!-- DEMONSTRATION CSRF, seulement sur notre propre site en local.
+         Cette page joue le role du site d'un pirate. Connectez-vous avant avec citoyen1.
+         La victime voit un bouton "cadeau", mais le formulaire cache envoie un commentaire a sa place. -->
+    <h1>Vous avez gagné un cadeau !</h1>
+
+    <h2>1. Contre la version vulnérable</h2>
+    <form action="/signalville/addCommentaire.php" method="POST">
+        <input type="hidden" name="signalement_id" value="1">
+        <input type="hidden" name="contenu" value="Commentaire envoyé par le site du pirate">
+        <button type="submit">Recevoir mon cadeau</button>
+    </form>
+
+    <h2>2. Contre la version sécurisée</h2>
+    <form action="/signalville_securise/addCommentaire.php" method="POST">
+        <input type="hidden" name="signalement_id" value="1">
+        <input type="hidden" name="contenu" value="Commentaire envoyé par le site du pirate">
+        <button type="submit">Recevoir mon cadeau</button>
+    </form>
+</body>
+</html>

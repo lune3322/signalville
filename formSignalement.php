@@ -6,6 +6,7 @@ if (!isset($_SESSION["profil"]) || $_SESSION["profil"] != "citoyen") {
     header("Location: connexion.php");
     exit;
 }
+require_once "csrf.php"; // CORRECTION CSRF : pour jetonCsrf()
 ?>
 <!DOCTYPE html>
 <html lang="fr">
@@ -28,6 +29,8 @@ if (!isset($_SESSION["profil"]) || $_SESSION["profil"] != "citoyen") {
         <!-- HTML : formulaire ; HTTP : envoi des données avec POST -->
         <!-- PHP : multipart/form-data permet l'envoi d'un fichier -->
         <form action="addSignalement.php" method="POST" enctype="multipart/form-data" class="carte">
+            <?php // CORRECTION CSRF : le champ cache "jeton" prouve que le formulaire vient de notre site ?>
+            <input type="hidden" name="jeton" value="<?php echo jetonCsrf(); ?>">
             <h1>Déclarer un problème</h1>
             <?php
             // PHP : récupération des paramètres transmis dans l'URL

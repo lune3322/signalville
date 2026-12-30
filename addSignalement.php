@@ -19,6 +19,16 @@ if ($_SERVER["REQUEST_METHOD"] != "POST") {
     header("Location: formSignalement.php");
     exit;
 }
+// Si la photo est beaucoup trop lourde (plus de 8 Mo), PHP vide $_POST : le jeton n'arrive pas non plus
+if (empty($_POST)) {
+    header("Location: formSignalement.php?erreur=photo");
+    exit;
+}
+
+// CORRECTION CSRF : on refuse la demande si le jeton est absent ou faux
+require_once "csrf.php";
+verifierJeton();
+
 // PHP : récupérer les données envoyées par le formulaire
 $titre = trim($_POST["titre"] ?? "");
 $description = trim($_POST["description"] ?? "");

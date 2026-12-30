@@ -14,14 +14,19 @@ if (!isset($_GET["id"])) {
 }
 
 require "bdd.php";
+require_once "csrf.php"; // CORRECTION CSRF : pour jetonCsrf()
 
 // 1. Le signalement demande
-// VERSION VULNERABLE (faille IDOR) : on ne verifie pas que ce signalement
-// appartient au citoyen connecte. A corriger en phase 2.
 $sql  = "SELECT * FROM signalement WHERE id = :id";
 $stmt = $pdo->prepare($sql);
 $stmt->execute(["id" => $_GET["id"]]);
 $signalement = $stmt->fetch(PDO::FETCH_ASSOC);
+
+// CORRECTION IDOR : un citoyen ne peut ouvrir que SES signalements (l'agent les voit tous).
+// Si le signalement est a quelqu'un d'autre, on fait comme si il n'existait pas
+if ($signalement && $_SESSION["profil"] == "citoyen" && $signalement["citoyen_id"] != $_SESSION["id"]) {
+    $signalement = false;
+}
 
 // Ce numero n'existe pas : retour a l'espace de l'utilisateur
 if (!$signalement) {
@@ -77,19 +82,19 @@ if ($_SESSION["profil"] == "agent") {
 <main>
     <a href="<?php echo $_SESSION["profil"]; ?>.php">Retour à mon espace</a>
 
-    <!-- VERSION VULNERABLE (faille XSS) : pas de htmlspecialchars. A corriger en phase 2. -->
+    <?php // CORRECTION XSS : htmlspecialchars transforme < et > en texte, un script ne peut plus s'executer ?>
     <section class="detail">
         <span class="statut"><?php echo $signalement["statut"]; ?></span>
-        <h1><?php echo $signalement["titre"]; ?></h1>
+        <h1><?php echo htmlspecialchars($signalement["titre"]); ?></h1>
         <p class="infos">
-            <?php echo $signalement["categorie"]; ?>,
-            <?php echo $signalement["adresse"]; ?>,
+            <?php echo htmlspecialchars($signalement["categorie"]); ?>,
+            <?php echo htmlspecialchars($signalement["adresse"]); ?>,
             déclaré le <?php echo $signalement["date_creation"]; ?>
         </p>
-        <p class="texte"><?php echo $signalement["description"]; ?></p>
+        <p class="texte"><?php echo htmlspecialchars($signalement["description"]); ?></p>
 
         <?php if ($signalement["photo"]) { ?>
-            <img src="upload/<?php echo $signalement["photo"]; ?>" alt="Photo du signalement">
+            <img src="upload/<?php echo htmlspecialchars($signalement["photo"]); ?>" alt="Photo du signalement">
         <?php } ?>
     </section>
 
@@ -117,8 +122,9 @@ if ($_SESSION["profil"] == "agent") {
                 début le <?php echo $intervention["date_debut"]; ?>
             </p>
         <?php } elseif (!$panne && $signalement["statut"] == "Nouveau") { ?>
-            <!-- VERSION VULNERABLE (faille CSRF) : pas de jeton secret. A corriger en phase 2. -->
+            <?php // CORRECTION CSRF : le champ cache "jeton" prouve que le formulaire vient de notre site ?>
             <form action="addIntervention.php" method="POST" class="carte large">
+                <input type="hidden" name="jeton" value="<?php echo jetonCsrf(); ?>">
                 <input type="hidden" name="signalement_id" value="<?php echo $signalement["id"]; ?>">
 
                 <label for="equipe_id">Affecter une équipe</label>
@@ -135,14 +141,15 @@ if ($_SESSION["profil"] == "agent") {
     <?php } ?>
 
     <h2>Commentaires</h2>
+    <?php // CORRECTION XSS : le prenom et le commentaire sont affiches comme du texte ?>
     <?php while ($row = $commentaires->fetch(PDO::FETCH_ASSOC)) { ?>
         <?php $nombre++; ?>
         <div class="commentaire">
             <p class="infos">
-                <strong><?php echo $row["prenom"]; ?></strong>
+                <strong><?php echo htmlspecialchars($row["prenom"]); ?></strong>
                 (<?php echo $row["profil"]; ?>), le <?php echo $row["date_creation"]; ?>
             </p>
-            <p class="texte"><?php echo $row["contenu"]; ?></p>
+            <p class="texte"><?php echo htmlspecialchars($row["contenu"]); ?></p>
         </div>
     <?php } ?>
 
@@ -150,8 +157,9 @@ if ($_SESSION["profil"] == "agent") {
         <p>Aucun commentaire pour l'instant.</p>
     <?php } ?>
 
-    <!-- VERSION VULNERABLE (faille CSRF) : pas de jeton secret. A corriger en phase 2.securite -->
+    <?php // CORRECTION CSRF : le champ cache "jeton" prouve que le formulaire vient de notre site ?>
     <form action="addCommentaire.php" method="POST" class="carte large">
+        <input type="hidden" name="jeton" value="<?php echo jetonCsrf(); ?>">
         <?php if (isset($_GET["erreur"])) { ?>
             <p class="erreur">Le commentaire n'a pas été enregistré.</p>
         <?php } ?>

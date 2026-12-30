@@ -2,7 +2,7 @@
 // Cette page recoit le formulaire de signalement.php
 session_start();
 
-// Seuls le citoyen et l'agent (module A) peuvent commenter probleme de securite un autre citoyen peut commenter en changeant un id qui nest pas le sien 
+// Seuls le citoyen et l'agent (module A) peuvent commenter probleme de securite un autre citoyen peut commenter en changeant un id qui nest pas le sien (corrige plus bas, IDOR)
 if (!isset($_SESSION["profil"]) || ($_SESSION["profil"] != "citoyen" && $_SESSION["profil"] != "agent")) {
     header("Location: connexion.php");
     exit;
@@ -14,6 +14,10 @@ if (!isset($_POST["contenu"]) || !isset($_POST["signalement_id"])) {
     exit;
 }
 
+// CORRECTION CSRF : on refuse la demande si le jeton est absent ou faux
+require_once "csrf.php";
+verifierJeton();
+
 // 1. Recuperer les valeurs du formulaire. trim enleve les espaces au debut et a la fin
 $contenu        = trim($_POST["contenu"]);
 $signalement_id = $_POST["signalement_id"];
@@ -21,10 +25,15 @@ $signalement_id = $_POST["signalement_id"];
 require "bdd.php";
 
 // 2. Verifier que le signalement existe
-$sql  = "SELECT id FROM signalement WHERE id = :id";
+$sql  = "SELECT id, citoyen_id FROM signalement WHERE id = :id";
 $stmt = $pdo->prepare($sql);
 $stmt->execute(["id" => $signalement_id]);
 $signalement = $stmt->fetch(PDO::FETCH_ASSOC);
+
+// CORRECTION IDOR : un citoyen ne peut commenter que SES signalements (l'agent peut tous les commenter)
+if ($signalement && $_SESSION["profil"] == "citoyen" && $signalement["citoyen_id"] != $_SESSION["id"]) {
+    $signalement = false;
+}
 
 if (!$signalement) {
     header("Location: " . $_SESSION["profil"] . ".php");

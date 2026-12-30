@@ -8,11 +8,12 @@ if (!isset($_SESSION["profil"]) || $_SESSION["profil"] != "agent") {
 }
 
 require "bdd.php";
+require_once "csrf.php"; // CORRECTION CSRF : pour jetonCsrf()
 
 // L'agent voit tout : les signalements (module A) et les equipes (module B)
 // Recherche dans le titre et l'adresse. CONCAT colle les deux textes.
 // LIKE '%fuite%' : le texte contient "fuite". Si $mot est vide, '%%' accepte tout
-// Ici prepare protege de l'injection SQL (citoyen.php montre la version vulnerable)
+// prepare protege de l'injection SQL : le mot tape reste un simple texte
 $mot  = $_GET["mot"] ?? "";
 $sql  = "SELECT * FROM signalement WHERE CONCAT(titre, ' ', adresse) LIKE :mot";
 $stmt = $pdo->prepare($sql);
@@ -56,7 +57,8 @@ $affectation = $_GET["affectation"] ?? ""; // resultat envoye par addInterventio
 <?php require "entete.php"; ?>
 
 <main>
-    <h1>Bonjour <?php echo $_SESSION["prenom"]; ?></h1>
+    <?php // CORRECTION XSS : le prenom est tape a l'inscription, htmlspecialchars l'affiche comme du texte ?>
+    <h1>Bonjour <?php echo htmlspecialchars($_SESSION["prenom"]); ?></h1>
     <p>Les équipes sont affectées automatiquement selon la catégorie, dans l'ordre d'arrivée.
        Un signalement « Nouveau » attend une équipe : vous pouvez aussi en choisir une vous-même.</p>
 
@@ -78,9 +80,9 @@ $affectation = $_GET["affectation"] ?? ""; // resultat envoye par addInterventio
     <h2>Tous les signalements</h2>
 
     <!-- Recherche. GET : le mot est visible dans l'adresse, agent.php?mot=fuite -->
-    <!-- VERSION VULNERABLE (faille XSS) : $mot est affiche sans htmlspecialchars. A corriger en phase 2. -->
+    <?php // CORRECTION XSS : le mot tape est affiche avec htmlspecialchars ?>
     <form action="agent.php" method="GET" class="recherche">
-        <input type="text" name="mot" value="<?php echo $mot; ?>" placeholder="Un mot du titre ou de l'adresse" aria-label="Rechercher">
+        <input type="text" name="mot" value="<?php echo htmlspecialchars($mot); ?>" placeholder="Un mot du titre ou de l'adresse" aria-label="Rechercher">
         <button type="submit" class="bouton">Rechercher</button>
         <?php if ($mot != "") { ?>
             <a href="agent.php">Tout afficher</a>
@@ -104,20 +106,22 @@ $affectation = $_GET["affectation"] ?? ""; // resultat envoye par addInterventio
             <th>Statut</th>
             <th>Équipe</th>
         </tr>
+        <?php // CORRECTION XSS : htmlspecialchars sur tout ce que le citoyen a tape ?>
         <?php foreach ($signalements as $row) { ?>
         <tr>
             <td><?php echo $row["id"]; ?></td>
-            <td><a href="signalement.php?id=<?php echo $row["id"]; ?>"><?php echo $row["titre"]; ?></a></td>
-            <td><?php echo $row["categorie"]; ?></td>
-            <td><?php echo $row["adresse"]; ?></td>
+            <td><a href="signalement.php?id=<?php echo $row["id"]; ?>"><?php echo htmlspecialchars($row["titre"]); ?></a></td>
+            <td><?php echo htmlspecialchars($row["categorie"]); ?></td>
+            <td><?php echo htmlspecialchars($row["adresse"]); ?></td>
             <td class="date"><?php echo $row["date_creation"]; ?></td>
             <td><?php echo $row["statut"]; ?></td>
             <td>
                 <?php if (isset($envoyees[$row["id"]])) { ?>
                     <?php echo $envoyees[$row["id"]]; ?>
                 <?php } elseif (!$panne && $row["statut"] == "Nouveau") { ?>
-                    <!-- VERSION VULNERABLE (faille CSRF) : pas de jeton secret. A corriger en phase 2. -->
+                    <?php // CORRECTION CSRF : le champ cache "jeton" prouve que le formulaire vient de notre site ?>
                     <form action="addIntervention.php" method="POST" class="affecter">
+                        <input type="hidden" name="jeton" value="<?php echo jetonCsrf(); ?>">
                         <input type="hidden" name="signalement_id" value="<?php echo $row["id"]; ?>">
                         <!-- Pour revenir sur cette page apres l'affectation -->
                         <input type="hidden" name="page" value="agent">

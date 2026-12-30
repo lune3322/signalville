@@ -10,6 +10,10 @@ if (!isset($_SESSION["profil"]) || ($_SESSION["profil"] != "citoyen" && $_SESSIO
 
 // Si on ouvre cette page sans cliquer sur le bouton, on ne change rien
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
+    // CORRECTION CSRF : on refuse la demande si le jeton est absent ou faux
+    require_once "csrf.php";
+    verifierJeton();
+
     require "bdd.php";
 
     // lu = 1 : les notifications de cette personne ne s'affichent plus

@@ -42,3 +42,5 @@
     Résultat : `notification.php` et `mesNotifications.php` créés ; `affectationAuto.php`, `addIntervention.php`, `terminerIntervention.php`, `lireNotification.php`, `citoyen.php` et `chef.php` modifiés
 19. « a quoi sertla recherche de signalement », puis « Effectuez l'étape 5, puis arrêtez-vous : Recherche de signalements »
     Résultat : recherche ajoutée dans `citoyen.php` (injection SQL laissée pour la démonstration) et dans `agent.php` (version protégée avec `prepare`) ; `css/style.css` modifié
+20. « fait les 4 failles et ecrit un commentaire devant chaque que tu regle ce probleme »
+    Résultat : copie du projet dans `signalville_securise` ; `csrf.php` et `demo/attaque_csrf.html` créés ; injection SQL, XSS, CSRF et IDOR corrigées, avec un commentaire « CORRECTION ... » devant chaque correction (`signalville` garde la version vulnérable)

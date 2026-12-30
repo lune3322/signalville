@@ -8,6 +8,7 @@ if (!isset($_SESSION["profil"]) || $_SESSION["profil"] != "chef") {
 }
 
 require "bdd.php";
+require_once "csrf.php"; // CORRECTION CSRF : pour jetonCsrf()
 
 // 1. Les equipes de ce chef
 $sql     = "SELECT * FROM equipe WHERE chef_id = :id";
@@ -47,7 +48,8 @@ $resultat = $_GET["resultat"] ?? ""; // resultat envoye par terminerIntervention
 <?php require "entete.php"; ?>
 
 <main>
-    <h1>Bonjour <?php echo $_SESSION["prenom"]; ?></h1>
+    <?php // CORRECTION XSS : le prenom est tape a l'inscription, htmlspecialchars l'affiche comme du texte ?>
+    <h1>Bonjour <?php echo htmlspecialchars($_SESSION["prenom"]); ?></h1>
     <p>Suivez ici vos équipes et leurs interventions.</p>
 
     <?php
@@ -102,19 +104,21 @@ $resultat = $_GET["resultat"] ?? ""; // resultat envoye par terminerIntervention
             <th>Statut</th>
             <th>Action</th>
         </tr>
+        <?php // CORRECTION XSS : htmlspecialchars sur tout ce que le citoyen a tape ?>
         <?php while ($row = $interventions->fetch(PDO::FETCH_ASSOC)) { ?>
         <tr>
             <td><?php echo $row["id"]; ?></td>
-            <td><?php echo $row["titre"]; ?></td>
-            <td><?php echo $row["adresse"]; ?></td>
+            <td><?php echo htmlspecialchars($row["titre"]); ?></td>
+            <td><?php echo htmlspecialchars($row["adresse"]); ?></td>
             <td><?php echo $row["nom"]; ?></td>
             <td class="date"><?php echo $row["date_debut"]; ?></td>
             <td class="date"><?php echo $row["date_fin"]; ?></td>
             <td><?php echo $row["statut"]; ?></td>
             <td>
                 <?php if ($row["statut"] == "En cours") { ?>
-                    <!-- VERSION VULNERABLE (faille CSRF) : pas de jeton secret. A corriger en phase 2. -->
+                    <?php // CORRECTION CSRF : le champ cache "jeton" prouve que le formulaire vient de notre site ?>
                     <form action="terminerIntervention.php" method="POST">
+                        <input type="hidden" name="jeton" value="<?php echo jetonCsrf(); ?>">
                         <input type="hidden" name="intervention_id" value="<?php echo $row["id"]; ?>">
                         <button type="submit" class="bouton">Terminer</button>
                     </form>

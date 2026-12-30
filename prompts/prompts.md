@@ -32,5 +32,7 @@
     Résultat : `signalement.php` et `addCommentaire.php` créés ; `citoyen.php`, `agent.php` et `css/style.css` modifiés (failles IDOR, XSS et CSRF laissées pour la démonstration)
 14. « Effectuez l'étape 3, puis arrêtez-vous : Affecter une équipe (agent) »
     Résultat : `addIntervention.php` créé ; `signalement.php` et `agent.php` modifiés (équipe disponible, équipe occupée, module B en panne)
+15. « Effectuez l'étape 4, puis arrêtez-vous : Bouton « Terminer » (chef) »
+    Résultat : `terminerIntervention.php` créé ; `chef.php` modifié (intervention terminée, équipe disponible, signalement résolu)
 16. « je veux que tu fasse comme ca rajoute laffectation dans une colonne » (avec une image de la colonne « Équipe »)
     Résultat : colonne « Équipe » dans `agent.php` ; `addIntervention.php` et `css/style.css` modifiés

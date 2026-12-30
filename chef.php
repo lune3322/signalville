@@ -16,14 +16,22 @@ $equipes->execute(["id" => $_SESSION["id"]]);
 
 // 2. Les interventions de ses equipes.
 // JOIN relie les tables : intervention -> equipe et intervention -> signalement
-$sql = "SELECT intervention.id, intervention.statut, intervention.date_debut,
+$sql = "SELECT intervention.id, intervention.statut, intervention.date_debut, intervention.date_fin,
                equipe.nom, signalement.titre, signalement.adresse
         FROM intervention
         JOIN equipe      ON equipe.id = intervention.equipe_id
         JOIN signalement ON signalement.id = intervention.signalement_id
         WHERE equipe.chef_id = :id";
-$interventions = $pdo->prepare($sql);
-$interventions->execute(["id" => $_SESSION["id"]]);
+$panne = false;
+// try / catch : si le module A (signalement) ne repond pas, la page s'affiche quand meme
+try {
+    $interventions = $pdo->prepare($sql);
+    $interventions->execute(["id" => $_SESSION["id"]]);
+} catch (PDOException $e) {
+    $panne = true;
+}
+
+$resultat = $_GET["resultat"] ?? ""; // resultat envoye par terminerIntervention.php
 ?>
 
 
@@ -41,6 +49,19 @@ $interventions->execute(["id" => $_SESSION["id"]]);
 <main>
     <h1>Bonjour <?php echo $_SESSION["prenom"]; ?></h1>
     <p>Suivez ici vos équipes et leurs interventions.</p>
+
+    <?php
+    // Le resultat du bouton "Terminer"
+    if ($panne || $resultat == "panne") {
+        echo '<p class="erreur">Le service des signalements ne répond pas. Rien n\'a été changé, réessayez plus tard.</p>';
+    } elseif ($resultat == "inconnue") {
+        echo '<p class="erreur">Cette intervention n\'existe pas dans vos équipes.</p>';
+    } elseif ($resultat == "deja") {
+        echo '<p class="erreur">Cette intervention est déjà terminée.</p>';
+    } elseif ($resultat == "ok") {
+        echo '<p class="succes">L\'intervention est terminée. Le signalement est « Résolu » et l\'équipe est disponible.</p>';
+    }
+    ?>
 
     <h2>Mes équipes</h2>
     <div class="tableau">
@@ -62,6 +83,7 @@ $interventions->execute(["id" => $_SESSION["id"]]);
     </table>
     </div>
 
+    <?php if (!$panne) { ?>
     <h2>Interventions</h2>
     <div class="tableau">
     <table>
@@ -71,7 +93,9 @@ $interventions->execute(["id" => $_SESSION["id"]]);
             <th>Adresse</th>
             <th>Équipe</th>
             <th>Début</th>
+            <th>Fin</th>
             <th>Statut</th>
+            <th>Action</th>
         </tr>
         <?php while ($row = $interventions->fetch(PDO::FETCH_ASSOC)) { ?>
         <tr>
@@ -79,12 +103,23 @@ $interventions->execute(["id" => $_SESSION["id"]]);
             <td><?php echo $row["titre"]; ?></td>
             <td><?php echo $row["adresse"]; ?></td>
             <td><?php echo $row["nom"]; ?></td>
-            <td><?php echo $row["date_debut"]; ?></td>
+            <td class="date"><?php echo $row["date_debut"]; ?></td>
+            <td class="date"><?php echo $row["date_fin"]; ?></td>
             <td><?php echo $row["statut"]; ?></td>
+            <td>
+                <?php if ($row["statut"] == "En cours") { ?>
+                    <!-- VERSION VULNERABLE (faille CSRF) : pas de jeton secret. A corriger en phase 2. -->
+                    <form action="terminerIntervention.php" method="POST">
+                        <input type="hidden" name="intervention_id" value="<?php echo $row["id"]; ?>">
+                        <button type="submit" class="bouton">Terminer</button>
+                    </form>
+                <?php } ?>
+            </td>
         </tr>
         <?php } ?>
     </table>
     </div>
+    <?php } ?>
 </main>
 
 <footer>SignalVille, mini-projet Web USTHB, groupe 6. Données fictives.</footer>

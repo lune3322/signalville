@@ -177,6 +177,19 @@ h2 { margin: 48px 0 16px; }
 table { width: 100%; border-collapse: collapse; background-color: white; }
 th, td { padding: 12px; text-align: left; border: 1px solid var(--bordure); }
 th { color: white; background-color: var(--bleu); }
+.date { white-space: nowrap; } /* la date reste sur une seule ligne */
+
+/* Liste et bouton "Affecter" dans le tableau de l'agent */
+.affecter select {
+    width: 100%;
+    margin-bottom: 8px;
+    padding: 10px;
+    font-family: inherit;
+    font-size: 15px;
+    border: 1px solid var(--gris);
+    border-radius: 5px;
+}
+.affecter .bouton { width: 100%; }
 
 footer { padding: 20px; text-align: center; color: var(--gris); }
 

@@ -41,6 +41,26 @@ $sql = "SELECT commentaire.contenu, commentaire.date_creation,
 $commentaires = $pdo->prepare($sql);
 $commentaires->execute(["id" => $signalement["id"]]);
 $nombre = 0; // pour compter les commentaires affiches
+
+// 3. Pour l'agent seulement : les equipes et l'intervention (module B)
+$panne = false;
+$affectation = $_GET["affectation"] ?? ""; // resultat envoye par addIntervention.php
+if ($_SESSION["profil"] == "agent") {
+    // try / catch : si le module B ne repond pas, la page s'affiche quand meme
+    try {
+        $equipes = $pdo->query("SELECT * FROM equipe");
+
+        $sql = "SELECT equipe.nom, intervention.statut, intervention.date_debut
+                FROM intervention
+                JOIN equipe ON equipe.id = intervention.equipe_id
+                WHERE intervention.signalement_id = :id";
+        $stmt = $pdo->prepare($sql);
+        $stmt->execute(["id" => $signalement["id"]]);
+        $intervention = $stmt->fetch(PDO::FETCH_ASSOC);
+    } catch (PDOException $e) {
+        $panne = true;
+    }
+}
 ?>
 <!DOCTYPE html>
 <html lang="fr">
@@ -72,6 +92,47 @@ $nombre = 0; // pour compter les commentaires affiches
             <img src="upload/<?php echo $signalement["photo"]; ?>" alt="Photo du signalement">
         <?php } ?>
     </section>
+
+    <?php if ($_SESSION["profil"] == "agent") { ?>
+        <h2>Équipe</h2>
+        <?php
+        // Le resultat de l'affectation
+        if ($panne || $affectation == "panne") {
+            echo '<p class="erreur">Le service des équipes ne répond pas. Rien n\'a été changé, réessayez plus tard.</p>';
+        } elseif ($affectation == "occupee") {
+            echo '<p class="erreur">Cette équipe est déjà occupée. Rien n\'a été changé, choisissez une autre équipe.</p>';
+        } elseif ($affectation == "deja") {
+            echo '<p class="erreur">Ce signalement a déjà une équipe.</p>';
+        } elseif ($affectation == "choix") {
+            echo '<p class="erreur">Choisissez une équipe dans la liste.</p>';
+        } elseif ($affectation == "ok") {
+            echo '<p class="succes">L\'équipe est affectée. Le signalement passe « En cours ».</p>';
+        }
+        ?>
+
+        <?php if (!$panne && $intervention) { ?>
+            <p>
+                <strong><?php echo $intervention["nom"]; ?></strong>,
+                intervention « <?php echo $intervention["statut"]; ?> »,
+                début le <?php echo $intervention["date_debut"]; ?>
+            </p>
+        <?php } elseif (!$panne && $signalement["statut"] == "Nouveau") { ?>
+            <!-- VERSION VULNERABLE (faille CSRF) : pas de jeton secret. A corriger en phase 2. -->
+            <form action="addIntervention.php" method="POST" class="carte large">
+                <input type="hidden" name="signalement_id" value="<?php echo $signalement["id"]; ?>">
+
+                <label for="equipe_id">Affecter une équipe</label>
+                <select id="equipe_id" name="equipe_id" required>
+                    <option value="">Choisissez</option>
+                    <?php while ($row = $equipes->fetch(PDO::FETCH_ASSOC)) { ?>
+                        <option value="<?php echo $row["id"]; ?>"><?php echo $row["nom"]; ?> (<?php echo $row["etat"]; ?>)</option>
+                    <?php } ?>
+                </select>
+
+                <button type="submit" class="bouton">Affecter</button>
+            </form>
+        <?php } ?>
+    <?php } ?>
 
     <h2>Commentaires</h2>
     <?php while ($row = $commentaires->fetch(PDO::FETCH_ASSOC)) { ?>

@@ -11,7 +11,28 @@ require "bdd.php";
 
 // L'agent voit tout : les signalements (module A) et les equipes (module B)
 $signalements = $pdo->query("SELECT * FROM signalement");
-$equipes      = $pdo->query("SELECT * FROM equipe");
+
+// MODULE B. try / catch : si il ne repond pas, la page s'affiche quand meme
+$panne    = false;
+$equipes  = []; // toutes les equipes. Un tableau, car on le lit plusieurs fois
+$envoyees = []; // l'equipe envoyee pour chaque signalement : [2 => "Équipe Éclairage"]
+try {
+    $stmt = $pdo->query("SELECT * FROM equipe");
+    while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
+        $equipes[] = $row;
+    }
+
+    $stmt = $pdo->query("SELECT intervention.signalement_id, equipe.nom
+                         FROM intervention
+                         JOIN equipe ON equipe.id = intervention.equipe_id");
+    while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
+        $envoyees[$row["signalement_id"]] = $row["nom"];
+    }
+} catch (PDOException $e) {
+    $panne = true;
+}
+
+$affectation = $_GET["affectation"] ?? ""; // resultat envoye par addIntervention.php
 ?>
 <!DOCTYPE html>
 <html lang="fr">
@@ -26,7 +47,23 @@ $equipes      = $pdo->query("SELECT * FROM equipe");
 
 <main>
     <h1>Bonjour <?php echo $_SESSION["prenom"]; ?></h1>
-    <p>Vous voyez tous les signalements et toutes les équipes.</p>
+    <p>Vous voyez tous les signalements et toutes les équipes.
+       Choisissez une équipe pour chaque signalement « Nouveau ».</p>
+
+    <?php
+    // Le resultat de l'affectation
+    if ($panne || $affectation == "panne") {
+        echo '<p class="erreur">Le service des équipes ne répond pas. Rien n\'a été changé, réessayez plus tard.</p>';
+    } elseif ($affectation == "occupee") {
+        echo '<p class="erreur">Cette équipe est déjà occupée. Rien n\'a été changé, choisissez une autre équipe.</p>';
+    } elseif ($affectation == "deja") {
+        echo '<p class="erreur">Ce signalement a déjà une équipe.</p>';
+    } elseif ($affectation == "choix") {
+        echo '<p class="erreur">Choisissez une équipe dans la liste.</p>';
+    } elseif ($affectation == "ok") {
+        echo '<p class="succes">L\'équipe est affectée. Le signalement passe « En cours ».</p>';
+    }
+    ?>
 
     <h2>Tous les signalements</h2>
     <div class="tableau">
@@ -38,6 +75,7 @@ $equipes      = $pdo->query("SELECT * FROM equipe");
             <th>Adresse</th>
             <th>Date</th>
             <th>Statut</th>
+            <th>Équipe</th>
         </tr>
         <?php while ($row = $signalements->fetch(PDO::FETCH_ASSOC)) { ?>
         <tr>
@@ -45,8 +83,30 @@ $equipes      = $pdo->query("SELECT * FROM equipe");
             <td><a href="signalement.php?id=<?php echo $row["id"]; ?>"><?php echo $row["titre"]; ?></a></td>
             <td><?php echo $row["categorie"]; ?></td>
             <td><?php echo $row["adresse"]; ?></td>
-            <td><?php echo $row["date_creation"]; ?></td>
+            <td class="date"><?php echo $row["date_creation"]; ?></td>
             <td><?php echo $row["statut"]; ?></td>
+            <td>
+                <?php if (isset($envoyees[$row["id"]])) { ?>
+                    <?php echo $envoyees[$row["id"]]; ?>
+                <?php } elseif (!$panne && $row["statut"] == "Nouveau") { ?>
+                    <!-- VERSION VULNERABLE (faille CSRF) : pas de jeton secret. A corriger en phase 2. -->
+                    <form action="addIntervention.php" method="POST" class="affecter">
+                        <input type="hidden" name="signalement_id" value="<?php echo $row["id"]; ?>">
+                        <!-- Pour revenir sur cette page apres l'affectation -->
+                        <input type="hidden" name="page" value="agent">
+
+                        <!-- L'equipe de la meme specialite que le probleme est choisie d'avance -->
+                        <select name="equipe_id" aria-label="Équipe" required>
+                            <?php foreach ($equipes as $equipe) { ?>
+                                <option value="<?php echo $equipe["id"]; ?>" <?php if ($equipe["specialite"] == $row["categorie"]) { echo "selected"; } ?>>
+                                    <?php echo $equipe["nom"]; ?> (<?php echo $equipe["etat"]; ?>)
+                                </option>
+                            <?php } ?>
+                        </select>
+                        <button type="submit" class="bouton">Affecter</button>
+                    </form>
+                <?php } ?>
+            </td>
         </tr>
         <?php } ?>
     </table>
@@ -61,7 +121,7 @@ $equipes      = $pdo->query("SELECT * FROM equipe");
             <th>Spécialité</th>
             <th>État</th>
         </tr>
-        <?php while ($row = $equipes->fetch(PDO::FETCH_ASSOC)) { ?>
+        <?php foreach ($equipes as $row) { ?>
         <tr>
             <td><?php echo $row["id"]; ?></td>
             <td><?php echo $row["nom"]; ?></td>
